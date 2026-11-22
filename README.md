@@ -22,11 +22,26 @@ No claims adjuster, no dispute court, no off-chain oracle operator, and no
 LLM: the outcome is a number from a public source, so the settlement note
 stored on-chain is built deterministically from that number.
 
-## Status
+## Live deployment (studionet, chain 61999)
 
-**Not deployed yet.** There is no `deployment.json` in this repo; the
-deploy script writes it. The contract address and tx hashes in
-`docs/index.html` are clearly marked placeholders until then.
+- **Contract:** `0x7865A29Ed8a6aFe923e29e86930f853F983Ea7f2`
+- **Explorer:** https://explorer-studio.genlayer.com/address/0x7865A29Ed8a6aFe923e29e86930f853F983Ea7f2
+- **Deployer:** `0xfD7d408f5Cc0A4d507bDc41c48B4A00A8C9Fc399`
+- **Deploy tx:** `0x93ecaa7c9e485f87df52561e98a445b7f022f5806b51f984317039abf6564ec2` (premium 1000 bps, settle delay 2 days)
+- **Pool deposit, 10 GEN:** `0x215abc9aed8022512352aa3708194d1615f34b4128c6efb833a9e2e3ccc5c494`
+- **Policy #1** Yogyakarta, 2026-11-24..26, < 20 mm, 2 GEN: `0x0f9653a6dbb68fb1ae6f920013e4f492305d1d3fa5923ca5dbbd847ffa9c6720`
+- **Policy #2** Central Lombok, 2026-12-01..14, < 60 mm, 3 GEN: `0xe5ede5880a9ab78ccf97a289a829d62e7b9947a3d720c6b7ce8e65848658f27b`
+- **Policy #3** Kupang, 2026-12-01..31, < 120 mm, 2 GEN: `0x6203eabd6a34a73723fb8f7f72eaca6ba9929e2ef7dd1bbdc99281c8d12777d9`
+
+All FINALIZED. Pool after seeding: capital 10.7 GEN, locked 7 GEN, free
+3.7 GEN, premiums collected 0.7 GEN, 3 active policies. Full record in
+`deployment.json`.
+
+**Not settled yet.** Cover must start after the purchase date, so no
+policy window has ended. Policy #1 can be settled from 2026-11-28 UTC
+(window end + 2 days); `settle` has not been exercised on a live network.
+
+- **Demo page:** https://isnoop4.github.io/genlayer-rainshield/
 
 ## Why GenLayer
 
@@ -145,9 +160,9 @@ the defaults and the 3-day demo policy that is a few days after deployment.
 
 `docs/index.html` is a standalone static page for GitHub Pages: the flow,
 the three example policies, and a settlement simulator that fetches the
-same Open-Meteo URL in the browser and applies the same rule. After
-deployment, fill the `DEPLOYMENT` object at the bottom of that file
-(contract address, deploy tx, repo URL, events, settlements).
+same Open-Meteo URL in the browser and applies the same rule. The `DEPLOYMENT`
+object at the bottom of that file holds the public contract address and tx
+hashes it displays.
 
 ## Known limits
 

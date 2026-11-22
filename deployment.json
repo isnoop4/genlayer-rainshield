@@ -1,0 +1,92 @@
+{
+  "network": "studionet",
+  "chainId": 61999,
+  "rpc": "https://studio.genlayer.com/api",
+  "contractAddress": "0x7865A29Ed8a6aFe923e29e86930f853F983Ea7f2",
+  "explorer": "https://explorer-studio.genlayer.com/address/0x7865A29Ed8a6aFe923e29e86930f853F983Ea7f2",
+  "deployer": "0xfD7d408f5Cc0A4d507bDc41c48B4A00A8C9Fc399",
+  "deployTx": "0x93ecaa7c9e485f87df52561e98a445b7f022f5806b51f984317039abf6564ec2",
+  "constructorArgs": {
+    "premium_bps": 1000,
+    "settle_delay_days": 2
+  },
+  "steps": {
+    "deposit 10 GEN": {
+      "tx": "0x215abc9aed8022512352aa3708194d1615f34b4128c6efb833a9e2e3ccc5c494",
+      "finalized": true
+    },
+    "buy_policy Yogyakarta rice, 3-day demo (2026-11-24..2026-11-26, < 20 mm)": {
+      "tx": "0x0f9653a6dbb68fb1ae6f920013e4f492305d1d3fa5923ca5dbbd847ffa9c6720",
+      "finalized": true
+    },
+    "buy_policy Central Lombok maize, 2 weeks (2026-12-01..2026-12-14, < 60 mm)": {
+      "tx": "0xe5ede5880a9ab78ccf97a289a829d62e7b9947a3d720c6b7ce8e65848658f27b",
+      "finalized": true
+    },
+    "buy_policy Kupang (NTT) dryland, December (2026-12-01..2026-12-31, < 120 mm)": {
+      "tx": "0x6203eabd6a34a73723fb8f7f72eaca6ba9929e2ef7dd1bbdc99281c8d12777d9",
+      "finalized": true
+    }
+  },
+  "reads": {
+    "pool": {
+      "capital_wei": 10700000000000000000,
+      "locked_wei": 7000000000000000000,
+      "free_wei": 3700000000000000000,
+      "total_shares": 10000000000000000000,
+      "premium_bps": 1000,
+      "settle_delay_days": 2,
+      "total_premiums_wei": 700000000000000000,
+      "total_paid_out_wei": 0,
+      "policies": 3
+    },
+    "policies": [
+      {
+        "id": 1,
+        "farmer": "fd7d408f5cc0a4d507bdc41c48b4a00a8c9fc399",
+        "lat_e4": -78000,
+        "lon_e4": 1103600,
+        "start_date": "2026-11-24",
+        "end_date": "2026-11-26",
+        "days": 3,
+        "threshold_mm": 20,
+        "insured_wei": 2000000000000000000,
+        "premium_wei": 200000000000000000,
+        "status": "ACTIVE",
+        "observed_mm_x100": -1,
+        "note": ""
+      },
+      {
+        "id": 2,
+        "farmer": "fd7d408f5cc0a4d507bdc41c48b4a00a8c9fc399",
+        "lat_e4": -87000,
+        "lon_e4": 1162700,
+        "start_date": "2026-12-01",
+        "end_date": "2026-12-14",
+        "days": 14,
+        "threshold_mm": 60,
+        "insured_wei": 3000000000000000000,
+        "premium_wei": 300000000000000000,
+        "status": "ACTIVE",
+        "observed_mm_x100": -1,
+        "note": ""
+      },
+      {
+        "id": 3,
+        "farmer": "fd7d408f5cc0a4d507bdc41c48b4a00a8c9fc399",
+        "lat_e4": -101800,
+        "lon_e4": 1236100,
+        "start_date": "2026-12-01",
+        "end_date": "2026-12-31",
+        "days": 31,
+        "threshold_mm": 120,
+        "insured_wei": 2000000000000000000,
+        "premium_wei": 200000000000000000,
+        "status": "ACTIVE",
+        "observed_mm_x100": -1,
+        "note": ""
+      }
+    ],
+    "myShares": "10000000000000000000"
+  }
+}

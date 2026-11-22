@@ -59,8 +59,8 @@
 
 <div class="note"><p class="label">Static GitHub Pages demo</p>
 This page explains the flow and lets you try the settlement maths in your browser against the same public
-Open-Meteo URL the contract fetches. It does not send transactions. Contract address, tx hashes and
-settlement results below are placeholders until the contract is deployed.</div>
+Open-Meteo URL the contract fetches. It does not send transactions. The contract, pool deposit and three policies below are live on studionet;
+no policy has been settled yet, because cover windows must start after the purchase date.</div>
 
 <h2>How it works</h2>
 <div class="card">
@@ -104,14 +104,15 @@ source: <span id="repo-link"><span class="todo">GITHUB_REPO_URL — to be filled
 // Leave a value as "" to keep its placeholder visible.
 // ============================================================================
 const DEPLOYMENT = {
-  contract: "",        // 0x… contract address
-  deployTx: "",        // 0x… deploy tx hash
-  repoUrl: "",         // https://github.com/<user>/<repo>
+  contract: "0x7865A29Ed8a6aFe923e29e86930f853F983Ea7f2",
+  deployTx: "0x93ecaa7c9e485f87df52561e98a445b7f022f5806b51f984317039abf6564ec2",
+  repoUrl: "https://github.com/isnoop4/genlayer-rainshield",
   events: [
-    // { tag: "DEPLOYED", text: "Contract deployed on studionet", tx: "0x…" },
-    // { tag: "FUNDED",   text: "deposit(), 10 GEN into the pool", tx: "0x…" },
-    // { tag: "INSURED",  text: "buy_policy #1 — Yogyakarta, < 20 mm", tx: "0x…" },
-    // { tag: "SETTLED",  text: "settle(1): observed … mm → …", tx: "0x…" },
+    { tag: "DEPLOYED", text: "Contract deployed on studionet", tx: "0x93ecaa7c9e485f87df52561e98a445b7f022f5806b51f984317039abf6564ec2" },
+    { tag: "FUNDED",   text: "deposit(), 10 GEN into the pool", tx: "0x215abc9aed8022512352aa3708194d1615f34b4128c6efb833a9e2e3ccc5c494" },
+    { tag: "INSURED",  text: "buy_policy #1 — Yogyakarta, < 20 mm, 2 GEN insured", tx: "0x0f9653a6dbb68fb1ae6f920013e4f492305d1d3fa5923ca5dbbd847ffa9c6720" },
+    { tag: "INSURED",  text: "buy_policy #2 — Central Lombok, < 60 mm, 3 GEN insured", tx: "0xe5ede5880a9ab78ccf97a289a829d62e7b9947a3d720c6b7ce8e65848658f27b" },
+    { tag: "INSURED",  text: "buy_policy #3 — Kupang, < 120 mm, 2 GEN insured", tx: "0x6203eabd6a34a73723fb8f7f72eaca6ba9929e2ef7dd1bbdc99281c8d12777d9" },
   ],
   // policy id -> { status: "PAID_OUT" | "NO_PAYOUT", observed_mm: "12.30" }
   settlements: {},

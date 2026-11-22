@@ -21,3 +21,4 @@ deployment.local.json
 __pycache__/
 .pytest_cache/
 deployment.json.bak
+node_modules
