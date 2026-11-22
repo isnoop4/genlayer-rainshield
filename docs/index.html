@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RainShield — parametric rain insurance on GenLayer</title>
+<style>
+  :root { --paper: #f5efdc; --card: #fffdf2; --ink: #22242a; --navy: #1c2b45; --green: #2e7d32; --line: #232323; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; background: var(--paper); color: var(--ink); max-width: 880px; margin: 0 auto; padding: 2rem 1rem 3rem; line-height: 1.5; }
+  h1 { font-family: Georgia, 'Times New Roman', serif; font-size: 2rem; margin: 0 0 .3rem; }
+  h1 small { font-size: 1rem; vertical-align: super; color: #555; }
+  h2 { font-family: Georgia, 'Times New Roman', serif; font-size: 1.3rem; margin: 2rem 0 .5rem; }
+  .subtitle { margin: 0 0 1rem; color: #444; }
+  .meta { font-size: .85rem; }
+  .meta code { font-size: .8rem; word-break: break-all; }
+  .label { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: #555; margin: 0 0 .4rem; }
+  .card { background: var(--card); border: 1.5px solid var(--line); border-radius: 6px; padding: 1rem 1.2rem; margin: 1rem 0; }
+  .card h3 { font-family: Georgia, 'Times New Roman', serif; font-size: 1.25rem; margin: 0 0 .3rem; }
+  .badge { display: inline-block; background: #eee; border: 1px solid #999; border-radius: 999px; padding: .1rem .6rem; font-size: .8rem; margin: 0 .2rem .2rem 0; }
+  .stamp { display: inline-block; border: 2px solid var(--green); color: var(--green); border-radius: 4px; padding: .05rem .5rem; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; transform: rotate(-4deg); font-weight: 700; }
+  .stamp.pending { border-color: #8a6d00; color: #8a6d00; }
+  .stamp.drought { border-color: #b3261e; color: #b3261e; }
+  .note { background: #fff8e1; border: 1.5px solid #c9a227; border-radius: 6px; padding: 1rem 1.2rem; margin: 1rem 0; }
+  .todo { background: #fde9e7; border: 1px dashed #b3261e; border-radius: 3px; padding: 0 .3rem; color: #8c1d18; font-family: ui-monospace, monospace; font-size: .8rem; }
+  pre { background: #111; color: #d6ffd6; padding: .8rem; border-radius: 6px; overflow: auto; font-size: .8rem; white-space: pre-wrap; word-break: break-all; }
+  button { background: var(--navy); color: #fff; border: 1.5px solid var(--navy); border-radius: 4px; padding: .5rem .9rem; margin: .2rem .2rem .2rem 0; cursor: pointer; font-weight: 600; }
+  button:hover { background: #2a3f66; }
+  input { padding: .45rem .6rem; margin: .2rem .3rem .2rem 0; width: 9rem; max-width: 100%; border: 1.5px solid var(--line); border-radius: 4px; background: #fff; }
+  label { font-size: .8rem; color: #444; display: inline-block; margin-right: .4rem; }
+  label span { display: block; }
+  small { color: #555; }
+  a { color: var(--navy); }
+  ol.flow { padding-left: 1.2rem; margin: 0; }
+  ol.flow li { padding: .3rem 0; }
+  .events { list-style: none; padding: 0; margin: 0; }
+  .events li { padding: .45rem 0; border-bottom: 1px solid #d8d2bd; font-size: .92rem; }
+  .events li:last-child { border-bottom: none; }
+  .events b { font-size: .78rem; letter-spacing: .08em; }
+  .head-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+  .foot { margin-top: 2.5rem; font-size: .82rem; color: #555; border-top: 1px solid #d8d2bd; padding-top: .8rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .88rem; }
+  td, th { border-bottom: 1px solid #d8d2bd; padding: .3rem .4rem; text-align: left; }
+</style>
+</head>
+<body>
+<div class="head-row">
+  <div>
+    <h1>RainShield <small>v1</small></h1>
+    <p class="subtitle">Parametric rain insurance for smallholder farmers — settled by GenLayer validators reading the weather themselves.</p>
+  </div>
+  <!-- AFTER DEPLOYMENT: change class to "stamp" and text to "Live · Studionet" -->
+  <span class="stamp pending" id="net-stamp">Not deployed yet</span>
+</div>
+
+<!-- ===== AFTER DEPLOYMENT: fill the DEPLOYMENT object in the script at the bottom of this file. ===== -->
+<p class="meta">Contract <span id="contract-link"><span class="todo">CONTRACT_ADDRESS — to be filled after deployment</span></span> · <b>studionet (chain 61999)</b><br>
+<small>Deploy tx <code id="deploy-tx"><span class="todo">DEPLOY_TX — to be filled after deployment</span></code></small></p>
+
+<div class="note"><p class="label">Static GitHub Pages demo</p>
+This page explains the flow and lets you try the settlement maths in your browser against the same public
+Open-Meteo URL the contract fetches. It does not send transactions. Contract address, tx hashes and
+settlement results below are placeholders until the contract is deployed.</div>
+
+<h2>How it works</h2>
+<div class="card">
+<ol class="flow">
+  <li><b>Underwriters fund the pool.</b> <code>deposit()</code> mints pool shares. Premiums raise the share price, payouts lower it.</li>
+  <li><b>A farmer buys a policy</b> with <code>buy_policy(lat, lon, start, end, threshold_mm, insured)</code> and pays the premium (a fixed rate of the insured amount). The window must start after today, and the pool must have enough free capital to pay the full insured amount — otherwise the sale is refused.</li>
+  <li><b>After the window, anyone calls <code>settle(policy_id)</code>.</b> The contract fetches the daily rainfall for that location and window from Open-Meteo. Every validator re-fetches it; they agree when the totals are within 1 mm or 2 % <i>and</i> on the same side of the threshold.</li>
+  <li><b>Payout is automatic.</b> Total rainfall below the threshold means drought: the insured amount goes to the farmer. Otherwise the premium stays in the pool.</li>
+</ol>
+<p><small>No claims adjuster, no dispute court, no LLM — the outcome is a number from a public source. If a policy cannot be settled for 60 days (data source gone), <code>expire()</code> refunds the premium.</small></p>
+</div>
+
+<h2>Example policies</h2>
+<p class="label">From <code>data/policies.json</code> · seeded after deployment</p>
+<div id="policies"></div>
+
+<h2>Try the settlement check</h2>
+<div class="card">
+  <p>Enter a location and a <b>past</b> window. Your browser fetches the same URL shape the contract uses and applies the same rule.</p>
+  <label><span>Latitude</span><input id="lat" value="-7.8000"></label>
+  <label><span>Longitude</span><input id="lon" value="110.3600"></label>
+  <label><span>Start (UTC)</span><input id="start" value="2026-10-01"></label>
+  <label><span>End (UTC)</span><input id="end" value="2026-10-07"></label>
+  <label><span>Threshold (mm)</span><input id="thr" value="20"></label>
+  <div><button id="check">Fetch rainfall and settle (simulation)</button></div>
+  <pre id="out">GET https://archive-api.open-meteo.com/v1/archive?latitude=…&amp;longitude=…&amp;start_date=…&amp;end_date=…&amp;daily=precipitation_sum&amp;timezone=UTC</pre>
+</div>
+
+<h2>On-chain activity</h2>
+<div class="card">
+  <ul class="events" id="events"></ul>
+</div>
+
+<p class="foot">RainShield · one Intelligent Contract (<code>contracts/rainshield.py</code>) · rainfall data by
+<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (archive API, no key) ·
+source: <span id="repo-link"><span class="todo">GITHUB_REPO_URL — to be filled after the repo is published</span></span></p>
+
+<script>
+// ============================================================================
+// AFTER DEPLOYMENT: fill these values (public data only — never a private key).
+// Leave a value as "" to keep its placeholder visible.
+// ============================================================================
+const DEPLOYMENT = {
+  contract: "",        // 0x… contract address
+  deployTx: "",        // 0x… deploy tx hash
+  repoUrl: "",         // https://github.com/<user>/<repo>
+  events: [
+    // { tag: "DEPLOYED", text: "Contract deployed on studionet", tx: "0x…" },
+    // { tag: "FUNDED",   text: "deposit(), 10 GEN into the pool", tx: "0x…" },
+    // { tag: "INSURED",  text: "buy_policy #1 — Yogyakarta, < 20 mm", tx: "0x…" },
+    // { tag: "SETTLED",  text: "settle(1): observed … mm → …", tx: "0x…" },
+  ],
+  // policy id -> { status: "PAID_OUT" | "NO_PAYOUT", observed_mm: "12.30" }
+  settlements: {},
+};
+const EXPLORER = "https://explorer-studio.genlayer.com";
+const PREMIUM_BPS = 1000;
+
+const POLICIES = [
+  { id: 1, name: "Yogyakarta rice, 3-day demo", lat: "-7.8000", lon: "110.3600", start: "2026-11-24", end: "2026-11-26", threshold: 20, insured: 2 },
+  { id: 2, name: "Central Lombok maize, 2 weeks", lat: "-8.7000", lon: "116.2700", start: "2026-12-01", end: "2026-12-14", threshold: 60, insured: 3 },
+  { id: 3, name: "Kupang (NTT) dryland, December", lat: "-10.1800", lon: "123.6100", start: "2026-12-01", end: "2026-12-31", threshold: 120, insured: 2 },
+];
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const short = (h) => h.slice(0, 6) + "…" + h.slice(-4);
+const isAddr = (s) => /^0x[0-9a-fA-F]{40}$/.test(s);
+const isTx = (s) => /^0x[0-9a-fA-F]{64}$/.test(s);
+const urlFor = (lat, lon, start, end) =>
+  "https://archive-api.open-meteo.com/v1/archive?latitude=" + lat + "&longitude=" + lon +
+  "&start_date=" + start + "&end_date=" + end + "&daily=precipitation_sum&timezone=UTC";
+
+if (isAddr(DEPLOYMENT.contract)) {
+  document.getElementById("contract-link").innerHTML =
+    '<a href="' + EXPLORER + "/address/" + DEPLOYMENT.contract + '" target="_blank" rel="noopener">' + short(DEPLOYMENT.contract) + "</a>";
+  const stamp = document.getElementById("net-stamp");
+  stamp.className = "stamp"; stamp.textContent = "Live · Studionet";
+}
+if (isTx(DEPLOYMENT.deployTx)) document.getElementById("deploy-tx").textContent = DEPLOYMENT.deployTx;
+if (/^https:\/\/github\.com\//.test(DEPLOYMENT.repoUrl)) {
+  document.getElementById("repo-link").innerHTML = '<a href="' + esc(DEPLOYMENT.repoUrl) + '" target="_blank" rel="noopener">GitHub</a>';
+}
+
+document.getElementById("policies").innerHTML = POLICIES.map((p) => {
+  const s = DEPLOYMENT.settlements[p.id];
+  const premium = (p.insured * PREMIUM_BPS / 10000).toFixed(2);
+  const stamp = !s ? '<span class="stamp pending">Awaiting settlement</span>'
+    : s.status === "PAID_OUT" ? '<span class="stamp drought">Drought · paid out</span>'
+    : '<span class="stamp">No payout</span>';
+  const observed = s ? "<br><small>Observed " + esc(s.observed_mm) + " mm (on-chain)</small>" : "";
+  return '<div class="card"><div class="head-row"><h3>#' + p.id + " " + esc(p.name) + "</h3>" + stamp + "</div>" +
+    '<span class="badge">' + p.lat + ", " + p.lon + '</span><span class="badge">' + p.start + " → " + p.end +
+    '</span><span class="badge">pays if rain &lt; ' + p.threshold + ' mm</span><span class="badge">insured ' + p.insured +
+    ' GEN</span><span class="badge">premium ' + premium + " GEN</span>" + observed +
+    '<br><small>Settlement source: <a href="' + urlFor(p.lat, p.lon, p.start, p.end) + '" target="_blank" rel="noopener">Open-Meteo archive URL</a></small></div>';
+}).join("");
+
+const ev = document.getElementById("events");
+if (DEPLOYMENT.events.length === 0) {
+  ev.innerHTML = '<li><span class="todo">TX HASHES — deploy, deposit, buy_policy and settle transactions will be listed here after deployment</span></li>';
+} else {
+  ev.innerHTML = DEPLOYMENT.events.map((e) =>
+    "<li>■ <b>" + esc(e.tag) + "</b> — " + esc(e.text) +
+    (isTx(e.tx) ? ' · <a href="' + EXPLORER + "/tx/" + e.tx + '" target="_blank" rel="noopener"><code>' + short(e.tx) + "</code></a>" : "") + "</li>").join("");
+}
+
+// Same parsing rule as the contract: each daily value -> hundredths of a mm.
+function toX100(v) {
+  if (v === null || v === undefined || typeof v !== "number" || v < 0) return -1;
+  return Math.round(v * 100);
+}
+document.getElementById("check").addEventListener("click", async () => {
+  const out = document.getElementById("out");
+  const g = (id) => document.getElementById(id).value.trim();
+  const url = urlFor(g("lat"), g("lon"), g("start"), g("end"));
+  const threshold = Number(g("thr"));
+  out.textContent = "GET " + url + "\n\nfetching…";
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+    if (!res.ok || data.error) { out.textContent = "GET " + url + "\n\nUNREACHABLE: " + (data.reason || "HTTP " + res.status); return; }
+    const values = (data.daily || {}).precipitation_sum || [];
+    const days = (data.daily || {}).time || [];
+    let total = 0;
+    for (const v of values) { const x = toX100(v); if (x < 0) { out.textContent = "GET " + url + "\n\nNOT_READY: a day in the window has no value yet — settle() would refuse and the policy stays ACTIVE."; return; } total += x; }
+    const mm = (total / 100).toFixed(2);
+    const drought = total < threshold * 100;
+    out.textContent = "GET " + url + "\n\n" + days.map((d, i) => d + "  " + values[i].toFixed(2) + " mm").join("\n") +
+      "\n\nTotal: " + mm + " mm over " + values.length + " day(s). Threshold: " + threshold + " mm.\n" +
+      (drought ? "→ DROUGHT: below the threshold, the insured amount would be paid to the farmer."
+               : "→ NO PAYOUT: at or above the threshold, the premium stays in the pool.") +
+      "\n\n(Simulation in your browser. On-chain, validators must agree within 1 mm or 2 % and on the same outcome.)";
+  } catch (e) {
+    out.textContent = "GET " + url + "\n\nRequest failed: " + e.message;
+  }
+});
+</script>
+</body>
+</html>

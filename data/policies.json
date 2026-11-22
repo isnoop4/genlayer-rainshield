@@ -1,0 +1,29 @@
+[
+  {
+    "name": "Yogyakarta rice, 3-day demo",
+    "lat_e4": -78000,
+    "lon_e4": 1103600,
+    "start_date": "2026-11-24",
+    "end_date": "2026-11-26",
+    "threshold_mm": 20,
+    "insured_gen": "2"
+  },
+  {
+    "name": "Central Lombok maize, 2 weeks",
+    "lat_e4": -87000,
+    "lon_e4": 1162700,
+    "start_date": "2026-12-01",
+    "end_date": "2026-12-14",
+    "threshold_mm": 60,
+    "insured_gen": "3"
+  },
+  {
+    "name": "Kupang (NTT) dryland, December",
+    "lat_e4": -101800,
+    "lon_e4": 1236100,
+    "start_date": "2026-12-01",
+    "end_date": "2026-12-31",
+    "threshold_mm": 120,
+    "insured_gen": "2"
+  }
+]
