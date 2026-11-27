@@ -1,0 +1,102 @@
+{
+  "network": "studionet",
+  "note": "TEST INSTANCE with an owner-set clock offset; not the production contract",
+  "deployer": "0xfD7d408f5Cc0A4d507bDc41c48B4A00A8C9Fc399",
+  "steps": [
+    {
+      "label": "deploy test instance (premium 10%, settle delay 2 d, clock offset 60 d)",
+      "tx": "0x3339c3c64d637453bb9e62d791be3ed40f6dfc8956e9ad225ffdf4eecbad7e94",
+      "status": "FINALIZED",
+      "result": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "deposit 10 GEN",
+      "tx": "0x2c4c187db7ce71c72709cf156e43266afd1f1ad33dde8bcd5396745dba3f5f27",
+      "status": "FINALIZED",
+      "result": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "buy_policy Kupang (NTT), dry fortnight (2026-10-05..2026-10-18, < 30 mm)",
+      "tx": "0x52cf4f72e45dbf5a847e1de272ebe8f5a84cf06e4ec0a7f9a59241c5ee436fc3",
+      "status": "FINALIZED",
+      "result": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "buy_policy Bogor, wet fortnight (2026-11-01..2026-11-14, < 30 mm)",
+      "tx": "0x5e5ea1016e7ccdd5c429701a58d20224e394cfdd13e65f537b190f131fad4202",
+      "status": "FINALIZED",
+      "result": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "set_clock_offset_days 0 (clock restored to the real date)",
+      "tx": "0xe16f4f01df8d5a0b6d9ca3e63dc39167b83c137ca0d291256fb2883c8d61f3a3",
+      "status": "FINALIZED",
+      "result": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "settle #1",
+      "tx": "0x9100241c8919b8bd7d99c6fcfc37c5ae16e0a4291a787d58c79a6cf1c2bf5253",
+      "status": "FINALIZED",
+      "result": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "settle #2",
+      "tx": "0x4ef32ae9b72cefefc08edbc188c780767865e50418fe15d64d89ad615dcf0b97",
+      "status": "FINALIZED",
+      "result": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_RETURN"
+    }
+  ],
+  "deployTx": "0x3339c3c64d637453bb9e62d791be3ed40f6dfc8956e9ad225ffdf4eecbad7e94",
+  "contractAddress": "0xf144e2C2ab7537727c3Ea039654E8D070ce2FC71",
+  "clockOffsetDays": 0,
+  "pool": {
+    "capital_wei": 8400000000000000000,
+    "locked_wei": 0,
+    "free_wei": 8400000000000000000,
+    "total_shares": 10000000000000000000,
+    "premium_bps": 1000,
+    "settle_delay_days": 2,
+    "total_premiums_wei": 400000000000000000,
+    "total_paid_out_wei": 2000000000000000000,
+    "policies": 2
+  },
+  "policies": [
+    {
+      "id": 1,
+      "farmer": "fd7d408f5cc0a4d507bdc41c48b4a00a8c9fc399",
+      "lat_e4": -101800,
+      "lon_e4": 1236100,
+      "start_date": "2026-10-05",
+      "end_date": "2026-10-18",
+      "days": 14,
+      "threshold_mm": 30,
+      "insured_wei": 2000000000000000000,
+      "premium_wei": 200000000000000000,
+      "status": "PAID_OUT",
+      "observed_mm_x100": 1490,
+      "note": "Observed 14.90 mm over 14 day(s), below the 30 mm threshold: drought payout sent to the farmer."
+    },
+    {
+      "id": 2,
+      "farmer": "fd7d408f5cc0a4d507bdc41c48b4a00a8c9fc399",
+      "lat_e4": -66000,
+      "lon_e4": 1068000,
+      "start_date": "2026-11-01",
+      "end_date": "2026-11-14",
+      "days": 14,
+      "threshold_mm": 30,
+      "insured_wei": 2000000000000000000,
+      "premium_wei": 200000000000000000,
+      "status": "NO_PAYOUT",
+      "observed_mm_x100": 4730,
+      "note": "Observed 47.30 mm over 14 day(s), at or above the 30 mm threshold: no payout, premium stays in the pool."
+    }
+  ]
+}

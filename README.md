@@ -37,9 +37,11 @@ All FINALIZED. Pool after seeding: capital 10.7 GEN, locked 7 GEN, free
 3.7 GEN, premiums collected 0.7 GEN, 3 active policies. Full record in
 `deployment.json`.
 
-**Not settled yet.** Cover must start after the purchase date, so no
-policy window has ended. Policy #1 can be settled from 2026-11-28 UTC
-(window end + 2 days); `settle` has not been exercised on a live network.
+**Production policies are not settled yet.** Cover must start after the
+purchase date, so the first production policy (#1) can only be settled from
+2026-11-28 UTC. The settle path itself has been run live on a separate test
+instance, with one payout and one no-payout; see "Settle-path test instance"
+below.
 
 - **Demo page:** https://isnoop4.github.io/genlayer-rainshield/
 
@@ -130,6 +132,44 @@ incomplete or unreachable data, validator tolerance (accepts +0.6 mm,
 rejects +20 mm, rejects a different outcome, rejects an unreachable API,
 rejects totals 0.1 mm apart on opposite sides of the threshold), expiry
 refund, admin and constructor guards.
+
+## Settle-path test instance
+
+The production contract above cannot settle a policy until its window has
+ended, so to exercise `settle` end to end without waiting, a **separate test
+instance** was deployed. It is not the production contract and holds no
+production policies.
+
+- Source: `contracts/rainshield_testclock.py` (`RainShieldTestClock`). It is
+  `contracts/rainshield.py` plus one thing: an owner-set `clock_offset_days`
+  that moves the contract's date back. Nothing else differs: same rainfall
+  URL, same validator comparison, same payout logic.
+- Address: [`0xf144e2C2ab7537727c3Ea039654E8D070ce2FC71`](https://explorer-studio.genlayer.com/address/0xf144e2C2ab7537727c3Ea039654E8D070ce2FC71)
+- What was moved: only the date, and only so two policies could be bought for
+  windows that are already in the past. The clock was then restored to the
+  real date (offset 0) before settling. The rainfall is real Open-Meteo
+  archive data, fetched by the leader and re-fetched by every validator.
+- Script: `deploy/testclock.mjs`. Full output: `testclock-results.json`.
+
+Run on 2026-11-27, every transaction FINALIZED with MAJORITY_AGREE:
+
+| Step | Result | Transaction |
+| --- | --- | --- |
+| Deploy (premium 10 %, settle delay 2 d, clock offset 60 d) | deployed | `0x3339c3c64d637453bb9e62d791be3ed40f6dfc8956e9ad225ffdf4eecbad7e94` |
+| Deposit 10 GEN | pool funded | `0x2c4c187db7ce71c72709cf156e43266afd1f1ad33dde8bcd5396745dba3f5f27` |
+| Buy policy #1, Kupang (NTT), 2026-10-05..18, < 30 mm, 2 GEN | ACTIVE | `0x52cf4f72e45dbf5a847e1de272ebe8f5a84cf06e4ec0a7f9a59241c5ee436fc3` |
+| Buy policy #2, Bogor, 2026-11-01..14, < 30 mm, 2 GEN | ACTIVE | `0x5e5ea1016e7ccdd5c429701a58d20224e394cfdd13e65f537b190f131fad4202` |
+| Restore clock (offset 0) | real date | `0xe16f4f01df8d5a0b6d9ca3e63dc39167b83c137ca0d291256fb2883c8d61f3a3` |
+| Settle #1 | **PAID_OUT**: 14.90 mm observed, below 30 mm, 2 GEN sent to the farmer | `0x9100241c8919b8bd7d99c6fcfc37c5ae16e0a4291a787d58c79a6cf1c2bf5253` |
+| Settle #2 | **NO_PAYOUT**: 47.30 mm observed, premium stays in the pool | `0x4ef32ae9b72cefefc08edbc188c780767865e50418fe15d64d89ad615dcf0b97` |
+
+Pool after the run: 8.4 GEN capital, 0 locked, 0.4 GEN premiums collected,
+2 GEN paid out.
+
+Limits of this test: a clock that the owner can move would be unacceptable in
+production, which is why it exists only in the test file. It shows that the
+settle logic and validator agreement work on live data; it is not a
+settlement of a production policy.
 
 ## Deploy and seed
 
