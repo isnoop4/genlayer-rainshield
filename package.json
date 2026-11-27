@@ -11,6 +11,6 @@
     "lint": "genvm-lint check contracts/rainshield.py"
   },
   "dependencies": {
-    "genlayer-js": "^1.1.8"
+    "genlayer-js": "^2.2.0"
   }
 }

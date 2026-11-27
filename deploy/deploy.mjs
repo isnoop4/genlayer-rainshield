@@ -38,7 +38,10 @@ const client = createClient({ chain: studionet, endpoint: RPC_URL, account });
 
 const code = await readFile(path.join(ROOT, "contracts", "rainshield.py"), "utf-8");
 console.log(`Deploying rainshield.py (premium_bps=${PREMIUM_BPS}, settle_delay_days=${SETTLE_DELAY_DAYS}) …`);
-const deployTx = await client.deployContract({ code, args: [PREMIUM_BPS, SETTLE_DELAY_DAYS] });
+// Studionet charges protocol fees (Consensus v0.6): the deploy carries a fee deposit.
+const est = await client.estimateTransactionFees();
+const fees = { distribution: est.distribution, feeValue: est.feeValue };
+const deployTx = await client.deployContract({ code, args: [PREMIUM_BPS, SETTLE_DELAY_DAYS], fees });
 console.log("deploy tx:", deployTx);
 try {
   await client.waitForTransactionReceipt({
@@ -49,16 +52,13 @@ try {
   console.log("deploy wait timed out (tx may still finalize):", e.message);
 }
 
-// genlayer-js deployContract returns the deploy tx hash, and the receipt it
-// returns has no contractAddress on studionet. The Intelligent Contract
-// address is the tx's `to`, so resolve it from the raw RPC receipt.
-const raw = await fetch(RPC_URL, {
-  method: "POST", headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ jsonrpc: "2.0", method: "eth_getTransactionReceipt", params: [deployTx], id: 1 }),
-}).then((r) => r.json());
-const contract = raw?.result?.to;
+// On fee-charging studionet the outer EVM receipt's `to` is the consensus
+// contract, so the Intelligent Contract address is read from the GenLayer
+// transaction itself.
+const deployed = await client.getTransaction({ hash: deployTx });
+const contract = deployed?.to_address || deployed?.recipient;
 if (!/^0x[0-9a-fA-F]{40}$/.test(contract || "")) {
-  throw new Error("could not resolve contract address from deploy receipt");
+  throw new Error("could not resolve contract address from the deploy transaction");
 }
 
 const out = {

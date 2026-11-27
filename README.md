@@ -133,8 +133,11 @@ refund, admin and constructor guards.
 
 ## Deploy and seed
 
-`genlayer-js` is the only dependency (`package.json`). Install it yourself
-before running the scripts; nothing in this repo installs anything.
+`genlayer-js` 2.x is the only dependency (`package.json`). Install it yourself
+before running the scripts; nothing in this repo installs anything. Studionet
+charges protocol fees, so the scripts estimate a fee deposit for every deploy
+and write and send it with the transaction; unused budget is refunded at
+finalization. `node deploy/interact.mjs state` is read-only and needs no key.
 
 ```
 PRIVATE_KEY=0x<testnet key> node deploy/deploy.mjs

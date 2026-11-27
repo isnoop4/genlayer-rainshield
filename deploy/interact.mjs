@@ -26,15 +26,16 @@ const CONTRACT = (process.env.CONTRACT || "").trim();
 const PRIVATE_KEY = (process.env.PRIVATE_KEY || "").trim();
 const action = process.argv[2] || "state";
 if (!/^0x[0-9a-fA-F]{40}$/.test(CONTRACT)) { console.error("CONTRACT env must be a 0x address"); process.exit(2); }
-if (!/^0x[0-9a-fA-F]{64}$/.test(PRIVATE_KEY)) { console.error("PRIVATE_KEY env must be 0x + 64 hex (testnet-only key)"); process.exit(2); }
+const READ_ONLY = action === "state" && !PRIVATE_KEY; // "state" needs no key
+if (!READ_ONLY && !/^0x[0-9a-fA-F]{64}$/.test(PRIVATE_KEY)) { console.error("PRIVATE_KEY env must be 0x + 64 hex (testnet-only key)"); process.exit(2); }
 
 const { createAccount, createClient } = await import("genlayer-js");
 const { studionet } = await import("genlayer-js/chains");
 const { TransactionStatus } = await import("genlayer-js/types");
 
-const account = createAccount(PRIVATE_KEY);
-console.log("Account:", account.address);
-const client = createClient({ chain: studionet, endpoint: RPC_URL, account });
+const account = READ_ONLY ? null : createAccount(PRIVATE_KEY);
+console.log("Account:", account ? account.address : "(none, read-only)");
+const client = account ? createClient({ chain: studionet, endpoint: RPC_URL, account }) : createClient({ chain: studionet, endpoint: RPC_URL });
 const GEN = 10n ** 18n;
 const steps = {};
 
@@ -46,17 +47,31 @@ function genToWei(text) {
 }
 
 async function write(label, functionName, args, value = 0n) {
-  const hash = await client.writeContract({ address: CONTRACT, functionName, args, value });
+  // Studionet charges protocol fees (Consensus v0.6): every write carries a fee
+  // deposit; unused budget is refunded at finalization. Ask Studio to simulate
+  // this exact call, and fall back to the policy default estimate.
+  let est;
+  try {
+    est = await client.estimateTransactionFeesForWrite({ address: CONTRACT, functionName, args, value });
+  } catch (e) {
+    console.log(`  (fee simulation unavailable for ${label}: ${String(e.message).slice(0, 120)}; using the default estimate)`);
+    est = await client.estimateTransactionFees();
+  }
+  const fees = { distribution: est.distribution, feeValue: est.feeValue };
+  if (est.messageAllocations) fees.messageAllocations = est.messageAllocations;
+  const hash = await client.writeContract({ address: CONTRACT, functionName, args, value, fees });
   console.log(`  ${label}: ${hash}`);
   let finalized = true;
   try {
     await client.waitForTransactionReceipt({ hash, status: TransactionStatus.FINALIZED, retries: 120, interval: 5000 });
-    console.log(`  ${label} FINALIZED`);
+    const t = await client.getTransaction({ hash });
+    console.log(`  ${label} FINALIZED (${t.result_name || "?"}, ${t.txExecutionResultName || "?"})`);
+    steps[label] = { result: t.result_name, execution: t.txExecutionResultName };
   } catch (e) {
     finalized = false;
     console.log(`  ${label} wait timed out: ${e.message}`);
   }
-  steps[label] = { tx: hash, finalized };
+  steps[label] = { ...(steps[label] || {}), tx: hash, finalized };
   return hash;
 }
 
@@ -103,8 +118,8 @@ if (action === "deposit") {
 const reads = {
   pool: JSON.parse(await read("pool_state")),
   policies: JSON.parse(await read("list_policies")),
-  myShares: String(await read("shares_of", [account.address])),
 };
+if (account) reads.myShares = String(await read("shares_of", [account.address]));
 console.log("Reads:", JSON.stringify(reads, null, 2));
 
 if (Object.keys(steps).length > 0) {
