@@ -1,12 +1,13 @@
 {
   "name": "rainshield",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "RainShield - parametric rain insurance for smallholder farmers on GenLayer (studionet)",
   "type": "module",
   "scripts": {
-    "deploy": "node deploy/deploy.mjs",
-    "seed": "node deploy/interact.mjs seed",
-    "state": "node deploy/interact.mjs state",
+    "deploy:production": "MODE=production node deploy/v2.mjs",
+    "deploy:test": "MODE=test node deploy/v2.mjs",
+    "state": "node deploy/state.mjs",
+    "testclock": "python tools/make_testclock.py",
     "test": "python -m pytest tests/ -v",
     "lint": "genvm-lint check contracts/rainshield.py"
   },

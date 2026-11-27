@@ -1,75 +1,324 @@
 {
+  "version": 2,
   "network": "studionet",
-  "note": "TEST INSTANCE with an owner-set clock offset; not the production contract",
+  "chainId": 61999,
+  "rpc": "https://studio.genlayer.com/api",
   "deployer": "0xfD7d408f5Cc0A4d507bDc41c48B4A00A8C9Fc399",
+  "note": "TEST INSTANCE with an owner-set clock offset; not the production contract",
   "steps": [
     {
-      "label": "deploy test instance (premium 10%, settle delay 2 d, clock offset 60 d)",
-      "tx": "0x3339c3c64d637453bb9e62d791be3ed40f6dfc8956e9ad225ffdf4eecbad7e94",
+      "label": "deploy TEST INSTANCE (settle delay 0 d, clock offset 150 d)",
+      "method": "deploy",
+      "args": [
+        0,
+        150
+      ],
+      "tx": "0x0ae3286ac7a2c1eeef332c71193b11b47a1a8946b26f4cad0c07086409b7092b",
       "status": "FINALIZED",
       "result": "MAJORITY_AGREE",
-      "execution": "FINISHED_WITH_RETURN"
+      "execution": "FINISHED_WITH_RETURN",
+      "expected": "SUCCESS"
+    },
+    {
+      "label": "add_product #1 Kupang (NTT) dryland (7-31 d, <= 3 mm/day, premium 10 %, cap 10 GEN)",
+      "method": "add_product",
+      "args": [
+        "Kupang (NTT) dryland",
+        -101800,
+        1236100,
+        7,
+        31,
+        3,
+        1000,
+        "10000000000000000000"
+      ],
+      "valueWei": "0",
+      "tx": "0x27065da70a52ab0b224a981cc7cfaf56e6a8a3e217b639bfc8cd205c674bca71",
+      "status": "FINALIZED",
+      "result": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_RETURN",
+      "expected": "SUCCESS"
+    },
+    {
+      "label": "add_product #2 Bogor (7-31 d, <= 6 mm/day, premium 12 %, cap 10 GEN)",
+      "method": "add_product",
+      "args": [
+        "Bogor",
+        -66000,
+        1068000,
+        7,
+        31,
+        6,
+        1200,
+        "10000000000000000000"
+      ],
+      "valueWei": "0",
+      "tx": "0x2c25d4088a82701cde95455107a6e7e083aab2d672546e33d7fa260b246a1fc7",
+      "status": "FINALIZED",
+      "result": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_RETURN",
+      "expected": "SUCCESS"
     },
     {
       "label": "deposit 10 GEN",
-      "tx": "0x2c4c187db7ce71c72709cf156e43266afd1f1ad33dde8bcd5396745dba3f5f27",
+      "method": "deposit",
+      "args": [],
+      "valueWei": "10000000000000000000",
+      "tx": "0x95b8950f37abaf1a374e20d4adfc704aa8a3becba01ce1111dd148a552156e1e",
       "status": "FINALIZED",
       "result": "MAJORITY_AGREE",
-      "execution": "FINISHED_WITH_RETURN"
+      "execution": "FINISHED_WITH_RETURN",
+      "expected": "SUCCESS"
     },
     {
-      "label": "buy_policy Kupang (NTT), dry fortnight (2026-10-05..2026-10-18, < 30 mm)",
-      "tx": "0x52cf4f72e45dbf5a847e1de272ebe8f5a84cf06e4ec0a7f9a59241c5ee436fc3",
+      "label": "buy_policy #1 Kupang 2026-08-01..2026-08-14, < 20 mm, 2 GEN (will be past the 60-day grace period)",
+      "method": "buy_policy",
+      "args": [
+        1,
+        "2026-08-01",
+        "2026-08-14",
+        20,
+        "2000000000000000000"
+      ],
+      "valueWei": "200000000000000000",
+      "tx": "0x56131c4287147fb423073950f1e848627a23e48e0585db37db438ef496ce8d6f",
       "status": "FINALIZED",
       "result": "MAJORITY_AGREE",
-      "execution": "FINISHED_WITH_RETURN"
+      "execution": "FINISHED_WITH_RETURN",
+      "expected": "SUCCESS"
     },
     {
-      "label": "buy_policy Bogor, wet fortnight (2026-11-01..2026-11-14, < 30 mm)",
-      "tx": "0x5e5ea1016e7ccdd5c429701a58d20224e394cfdd13e65f537b190f131fad4202",
+      "label": "buy_policy #2 Kupang 2026-10-05..2026-10-18, < 30 mm, 2 GEN",
+      "method": "buy_policy",
+      "args": [
+        1,
+        "2026-10-05",
+        "2026-10-18",
+        30,
+        "2000000000000000000"
+      ],
+      "valueWei": "200000000000000000",
+      "tx": "0x4b110e6431893bddb4d6ac19a2b823d738879685f838b44a4d799130e1d142c5",
       "status": "FINALIZED",
       "result": "MAJORITY_AGREE",
-      "execution": "FINISHED_WITH_RETURN"
+      "execution": "FINISHED_WITH_RETURN",
+      "expected": "SUCCESS"
+    },
+    {
+      "label": "buy_policy #3 Bogor 2026-11-01..2026-11-14, < 30 mm, 2 GEN",
+      "method": "buy_policy",
+      "args": [
+        2,
+        "2026-11-01",
+        "2026-11-14",
+        30,
+        "2000000000000000000"
+      ],
+      "valueWei": "240000000000000000",
+      "tx": "0xae3864874090f6dadc11c63768fa0c9b5a74c7e1a1a7277b0b5625c66089d7ae",
+      "status": "FINALIZED",
+      "result": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_RETURN",
+      "expected": "SUCCESS"
+    },
+    {
+      "label": "buy_policy #4 Bogor 2026-11-10..2026-11-16, < 30 mm, 1 GEN",
+      "method": "buy_policy",
+      "args": [
+        2,
+        "2026-11-10",
+        "2026-11-16",
+        30,
+        "1000000000000000000"
+      ],
+      "valueWei": "120000000000000000",
+      "tx": "0x0abd4a134d9ff1f8e35da41863644a035bce183d37b60f7a741c5e80692fd053",
+      "status": "FINALIZED",
+      "result": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_RETURN",
+      "expected": "SUCCESS"
+    },
+    {
+      "label": "REJECTED: one-day policy with a 5,000 mm threshold (product #1, 2026-08-01..2026-08-01)",
+      "method": "buy_policy",
+      "args": [
+        1,
+        "2026-08-01",
+        "2026-08-01",
+        5000,
+        "2000000000000000000"
+      ],
+      "valueWei": "0",
+      "tx": "0x924af1751b07971f3a19d5e5ca50c79bc50dd26e96f112448f2c49ab4aab6030",
+      "status": "FINALIZED",
+      "result": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_ERROR",
+      "expected": "REJECTED (contract error)"
+    },
+    {
+      "label": "set_clock_offset_days (contract date = 2026-11-16, final covered day of policy #4)",
+      "method": "set_clock_offset_days",
+      "args": [
+        11
+      ],
+      "valueWei": "0",
+      "tx": "0x9a72df6fc112174f1f6da46ab977ead3ab802411c8ba902db9f015bae02f383f",
+      "status": "FINALIZED",
+      "result": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_RETURN",
+      "expected": "SUCCESS"
+    },
+    {
+      "label": "REJECTED: settle #4 on its final covered day (settle delay 0)",
+      "method": "settle",
+      "args": [
+        4
+      ],
+      "valueWei": "0",
+      "tx": "0x43186bbe9bc0de3aaba656861da3d11c5668aa5375ff601b1818e106500c7720",
+      "status": "FINALIZED",
+      "result": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_ERROR",
+      "expected": "REJECTED (contract error)"
     },
     {
       "label": "set_clock_offset_days 0 (clock restored to the real date)",
-      "tx": "0xe16f4f01df8d5a0b6d9ca3e63dc39167b83c137ca0d291256fb2883c8d61f3a3",
+      "method": "set_clock_offset_days",
+      "args": [
+        0
+      ],
+      "valueWei": "0",
+      "tx": "0x112e7e206e8490d290ec971fdc0ad2b8b55924d40d356b4245c146ea2022c3a2",
       "status": "FINALIZED",
       "result": "MAJORITY_AGREE",
-      "execution": "FINISHED_WITH_RETURN"
+      "execution": "FINISHED_WITH_RETURN",
+      "expected": "SUCCESS"
     },
     {
-      "label": "settle #1",
-      "tx": "0x9100241c8919b8bd7d99c6fcfc37c5ae16e0a4291a787d58c79a6cf1c2bf5253",
+      "label": "expire #1 (more than 60 days after its window; valid data, payable)",
+      "method": "expire",
+      "args": [
+        1
+      ],
+      "valueWei": "0",
+      "tx": "0x1704608b0ae6859d4ce42b172e2db065ffaed358ea55754ac54774c607ac405a",
       "status": "FINALIZED",
       "result": "MAJORITY_AGREE",
-      "execution": "FINISHED_WITH_RETURN"
+      "execution": "FINISHED_WITH_RETURN",
+      "expected": "SUCCESS"
     },
     {
       "label": "settle #2",
-      "tx": "0x4ef32ae9b72cefefc08edbc188c780767865e50418fe15d64d89ad615dcf0b97",
+      "method": "settle",
+      "args": [
+        2
+      ],
+      "valueWei": "0",
+      "tx": "0x77653957bd0eab189da407549dcfba897c2b6a298b022f6bbf0b02c9df482fbc",
       "status": "FINALIZED",
       "result": "MAJORITY_AGREE",
-      "execution": "FINISHED_WITH_RETURN"
+      "execution": "FINISHED_WITH_RETURN",
+      "expected": "SUCCESS"
+    },
+    {
+      "label": "settle #3",
+      "method": "settle",
+      "args": [
+        3
+      ],
+      "valueWei": "0",
+      "tx": "0x29dcbcd475aded617950447a9783d829ca3f6db6749addbad27f7459c3d25ca4",
+      "status": "FINALIZED",
+      "result": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_RETURN",
+      "expected": "SUCCESS"
+    },
+    {
+      "label": "settle #4 (after its window finished)",
+      "method": "settle",
+      "args": [
+        4
+      ],
+      "valueWei": "0",
+      "tx": "0x599f2789a99d69eb11dc52ff9c4d67a7234a7f11177bace4c08f3c95ff6273b9",
+      "status": "FINALIZED",
+      "result": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_RETURN",
+      "expected": "SUCCESS"
     }
   ],
-  "deployTx": "0x3339c3c64d637453bb9e62d791be3ed40f6dfc8956e9ad225ffdf4eecbad7e94",
-  "contractAddress": "0xf144e2C2ab7537727c3Ea039654E8D070ce2FC71",
+  "constructorArgs": {
+    "settle_delay_days": 0,
+    "clock_offset_days": 150
+  },
+  "deployTx": "0x0ae3286ac7a2c1eeef332c71193b11b47a1a8946b26f4cad0c07086409b7092b",
+  "contractAddress": "0xAda294e2487529196913Aa725Fb18E1B4A65d0A0",
+  "explorer": "https://explorer-studio.genlayer.com/address/0xAda294e2487529196913Aa725Fb18E1B4A65d0A0",
+  "finalDayOffset": 11,
   "clockOffsetDays": 0,
   "pool": {
-    "capital_wei": 8400000000000000000,
+    "capital_wei": 6760000000000000000,
     "locked_wei": 0,
-    "free_wei": 8400000000000000000,
+    "free_wei": 6760000000000000000,
     "total_shares": 10000000000000000000,
-    "premium_bps": 1000,
-    "settle_delay_days": 2,
-    "total_premiums_wei": 400000000000000000,
-    "total_paid_out_wei": 2000000000000000000,
-    "policies": 2
+    "products": 2,
+    "owner": "fd7d408f5cc0a4d507bdc41c48b4a00a8c9fc399",
+    "settle_delay_days": 0,
+    "total_premiums_wei": 760000000000000000,
+    "total_paid_out_wei": 4000000000000000000,
+    "policies": 4
   },
+  "products": [
+    {
+      "id": 1,
+      "name": "Kupang (NTT) dryland",
+      "lat_e4": -101800,
+      "lon_e4": 1236100,
+      "min_days": 7,
+      "max_days": 31,
+      "max_mm_per_day": 3,
+      "premium_bps": 1000,
+      "max_exposure_wei": 10000000000000000000,
+      "exposure_wei": 0,
+      "active": true
+    },
+    {
+      "id": 2,
+      "name": "Bogor",
+      "lat_e4": -66000,
+      "lon_e4": 1068000,
+      "min_days": 7,
+      "max_days": 31,
+      "max_mm_per_day": 6,
+      "premium_bps": 1200,
+      "max_exposure_wei": 10000000000000000000,
+      "exposure_wei": 0,
+      "active": true
+    }
+  ],
   "policies": [
     {
       "id": 1,
+      "product_id": 1,
+      "product_name": "Kupang (NTT) dryland",
+      "farmer": "fd7d408f5cc0a4d507bdc41c48b4a00a8c9fc399",
+      "lat_e4": -101800,
+      "lon_e4": 1236100,
+      "start_date": "2026-08-01",
+      "end_date": "2026-08-14",
+      "days": 14,
+      "threshold_mm": 20,
+      "insured_wei": 2000000000000000000,
+      "premium_bps": 1000,
+      "premium_wei": 200000000000000000,
+      "status": "PAID_OUT",
+      "observed_mm_x100": 30,
+      "note": "Observed 0.30 mm over 14 day(s), below the 20 mm threshold: drought payout sent to the farmer. Resolved after the grace period: valid data existed, so the claim was not cancelled."
+    },
+    {
+      "id": 2,
+      "product_id": 1,
+      "product_name": "Kupang (NTT) dryland",
       "farmer": "fd7d408f5cc0a4d507bdc41c48b4a00a8c9fc399",
       "lat_e4": -101800,
       "lon_e4": 1236100,
@@ -78,13 +327,16 @@
       "days": 14,
       "threshold_mm": 30,
       "insured_wei": 2000000000000000000,
+      "premium_bps": 1000,
       "premium_wei": 200000000000000000,
       "status": "PAID_OUT",
       "observed_mm_x100": 1490,
       "note": "Observed 14.90 mm over 14 day(s), below the 30 mm threshold: drought payout sent to the farmer."
     },
     {
-      "id": 2,
+      "id": 3,
+      "product_id": 2,
+      "product_name": "Bogor",
       "farmer": "fd7d408f5cc0a4d507bdc41c48b4a00a8c9fc399",
       "lat_e4": -66000,
       "lon_e4": 1068000,
@@ -93,10 +345,29 @@
       "days": 14,
       "threshold_mm": 30,
       "insured_wei": 2000000000000000000,
-      "premium_wei": 200000000000000000,
+      "premium_bps": 1200,
+      "premium_wei": 240000000000000000,
       "status": "NO_PAYOUT",
       "observed_mm_x100": 4730,
       "note": "Observed 47.30 mm over 14 day(s), at or above the 30 mm threshold: no payout, premium stays in the pool."
+    },
+    {
+      "id": 4,
+      "product_id": 2,
+      "product_name": "Bogor",
+      "farmer": "fd7d408f5cc0a4d507bdc41c48b4a00a8c9fc399",
+      "lat_e4": -66000,
+      "lon_e4": 1068000,
+      "start_date": "2026-11-10",
+      "end_date": "2026-11-16",
+      "days": 7,
+      "threshold_mm": 30,
+      "insured_wei": 1000000000000000000,
+      "premium_bps": 1200,
+      "premium_wei": 120000000000000000,
+      "status": "NO_PAYOUT",
+      "observed_mm_x100": 3910,
+      "note": "Observed 39.10 mm over 7 day(s), at or above the 30 mm threshold: no payout, premium stays in the pool."
     }
   ]
 }

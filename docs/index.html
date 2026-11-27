@@ -113,7 +113,7 @@
     <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 16a13 13 0 0 1 26 0c-2.2-2.2-4.4-2.2-6.5 0-2.2-2.2-4.4-2.2-6.5 0-2.2-2.2-4.4-2.2-6.5 0-2.2-2.2-4.4-2.2-6.5 0z" fill="#1c2b45"/><path d="M16 15v10a3 3 0 0 1-6 0" fill="none" stroke="#1c2b45" stroke-width="2.2" stroke-linecap="round"/></svg>
     RainShield
   </a>
-  <nav class="nav"><a href="#pool-sec">Pool</a><a href="#policies-sec">Policies</a><a href="#how">How it works</a><a href="#test">Settlement test</a><a href="#try">Try it</a><a href="#activity">Activity</a></nav>
+  <nav class="nav"><a href="#pool-sec">Pool</a><a href="#products-sec">Products</a><a href="#policies-sec">Policies</a><a href="#how">How it works</a><a href="#test">Settlement test</a><a href="#try">Try it</a><a href="#activity">Activity</a></nav>
 </div></div>
 
 <div class="hero" id="top"><div class="wrap">
@@ -137,6 +137,12 @@
   <div class="tiles" id="pool"></div>
 </section>
 
+<section id="products-sec">
+  <div class="sec-head"><div><p class="eyebrow">Production contract · approved by the pool owner</p><h2>Coverage products</h2>
+    <p>Cover is sold only inside an approved product: fixed location, allowed window length, a cap on the drought threshold per covered day, its own premium and an exposure cap. A one-day policy with a 5,000 mm threshold cannot be bought.</p></div></div>
+  <div class="tiles" id="products"></div>
+</section>
+
 <section id="policies-sec">
   <div class="sec-head"><div><p class="eyebrow">Production contract · read on every page load</p><h2>Policies</h2>
     <p>Cover must start after the purchase date, so these windows are real and still running or just ended.</p></div></div>
@@ -147,22 +153,29 @@
   <div class="sec-head"><div><p class="eyebrow">Mechanism</p><h2>How it works</h2></div></div>
   <ol class="steps">
     <li><b>Underwriters fund the pool</b><code>deposit()</code> mints pool shares against the capital already there.</li>
-    <li><b>A farmer buys cover</b><code>buy_policy(lat, lon, start, end, threshold_mm, insured)</code> with the premium attached. The window must start after today, and the sale is refused if free capital cannot cover the payout.</li>
-    <li><b>Anyone settles after the window</b><code>settle(policy_id)</code> fetches daily rainfall from Open-Meteo. Every validator re-fetches it; they agree when totals are within 1 mm or 2 % <i>and</i> on the same side of the threshold.</li>
+    <li><b>A farmer buys cover inside a product</b><code>buy_policy(product_id, start, end, threshold_mm, insured)</code> with that product's premium attached. Window length and threshold must fit the product, the window must start after today, and the sale is refused if free capital or the product's exposure cap cannot cover it.</li>
+    <li><b>Anyone settles once the whole window has finished</b><code>settle(policy_id)</code> is refused on or before the final covered day (plus the settle delay). It then fetches daily rainfall from Open-Meteo. Every validator re-fetches it; they agree when totals are within 1 mm or 2 % <i>and</i> on the same side of the threshold.</li>
     <li><b>Payout is automatic</b>Rainfall below the threshold means drought and the insured amount goes to the farmer. Otherwise the premium stays in the pool.</li>
   </ol>
-  <p class="fine">If a policy cannot be settled for 60 days because the data source is gone, <code>expire()</code> refunds the premium.</p>
+  <p class="fine">Expiry cannot cancel a payable claim: more than 60 days after the window, <code>expire()</code> first reads the rainfall the same consensus way and settles normally if valid data exists. The premium is refunded only when the data is genuinely unavailable.</p>
 </section>
 
 <section id="test">
-  <div class="sec-head"><div><p class="eyebrow">Separate test contract · not production</p><h2>Settlement, proven on live data</h2>
-    <p>One drought payout and one no-payout, both settled by validator consensus on real rainfall.</p></div></div>
+  <div class="sec-head"><div><p class="eyebrow">Separate test contract · not production</p><h2>Settlement rules, proven on live data</h2>
+    <p>Two rejections and four closed policies, all decided by validator consensus on real rainfall.</p></div></div>
   <div class="callout"><b class="k">What this is, exactly</b>
-    Production policies cannot settle until their window has ended. To run <code>settle</code> end to end without waiting, a separate test instance was deployed at <span id="test-link"></span>.
-    It is the same contract plus one thing: an owner-set clock offset (<code>contracts/rainshield_testclock.py</code>). The date was moved back only so two policies could be bought for windows already in the past.
-    The clock was restored to the real date before settling, and the rainfall is real Open-Meteo data fetched by every validator. Clock offset now: <b id="test-offset">…</b>.</div>
+    Production policies cannot settle until their window has finished. To run every path without waiting, a separate test instance was deployed at <span id="test-link"></span>.
+    It is the v2 contract plus one thing: an owner-set clock offset (<code>contracts/rainshield_testclock.py</code>, generated by <code>tools/make_testclock.py</code>). The date was moved back only to buy policies for windows already in the past and to stand on a final covered day.
+    The clock was restored to the real date before any policy was closed, and the rainfall is real Open-Meteo data fetched by every validator. Clock offset now: <b id="test-offset">…</b>.</div>
+  <ol class="steps" style="margin-bottom:1rem">
+    <li><b>One-day, 5,000 mm policy</b>Refused by the contract: the window is shorter than the product allows and the threshold is far above its cap. Transaction finalized as a contract error.</li>
+    <li><b>Final-day settlement</b>With the contract's date on policy #4's final covered day and a settle delay of 0, <code>settle</code> was refused. It settled only after the window had finished.</li>
+    <li><b>Payable after the grace period</b>Policy #1 was more than 60 days past its window. <code>expire</code> read 0.30 mm against a 20 mm threshold and paid the 2 GEN insured amount instead of refunding the premium.</li>
+  </ol>
+  <div class="tiles" id="test-products" style="margin-bottom:1rem"></div>
   <div class="tiles" id="test-pool" style="margin-bottom:1rem"></div>
   <div class="grid" id="test-policies"></div>
+  <p class="fine">Previous version (superseded, left untouched): production contract <span id="prev-links"></span>. The old production contract still holds its pool and three unsettled policies.</p>
 </section>
 
 <section id="try">
@@ -196,53 +209,38 @@
 // Leave a value as "" to keep its placeholder visible.
 // ============================================================================
 const DEPLOYMENT = {
-  contract: "0x7865A29Ed8a6aFe923e29e86930f853F983Ea7f2",
-  deployTx: "0x93ecaa7c9e485f87df52561e98a445b7f022f5806b51f984317039abf6564ec2",
+  // RainShield v2 production contract. Seeding status is read live; the
+  // recorded fallback below is filled in once seeding is confirmed.
+  contract: "0x221e76926c7629709a25a57160dc95fbFbEadE70",
+  deployTx: "0x2f6a46779ec89dc07e78044bb91e0e6b32f08da5280e26d3a762452ca837a039",
   repoUrl: "https://github.com/isnoop4/genlayer-rainshield",
+  previous: { contract: "0x7865A29Ed8a6aFe923e29e86930f853F983Ea7f2", test: "0xf144e2C2ab7537727c3Ea039654E8D070ce2FC71" },
   events: [
-    { tag: "DEPLOYED", text: "Contract deployed on studionet", tx: "0x93ecaa7c9e485f87df52561e98a445b7f022f5806b51f984317039abf6564ec2" },
-    { tag: "FUNDED",   text: "deposit(), 10 GEN into the pool", tx: "0x215abc9aed8022512352aa3708194d1615f34b4128c6efb833a9e2e3ccc5c494" },
-    { tag: "INSURED",  text: "buy_policy #1 — Yogyakarta, < 20 mm, 2 GEN insured", tx: "0x0f9653a6dbb68fb1ae6f920013e4f492305d1d3fa5923ca5dbbd847ffa9c6720" },
-    { tag: "INSURED",  text: "buy_policy #2 — Central Lombok, < 60 mm, 3 GEN insured", tx: "0xe5ede5880a9ab78ccf97a289a829d62e7b9947a3d720c6b7ce8e65848658f27b" },
-    { tag: "INSURED",  text: "buy_policy #3 — Kupang, < 120 mm, 2 GEN insured", tx: "0x6203eabd6a34a73723fb8f7f72eaca6ba9929e2ef7dd1bbdc99281c8d12777d9" },
-    { tag: "TEST",     text: "Test instance deployed (clock-offset copy, separate contract)", tx: "0x3339c3c64d637453bb9e62d791be3ed40f6dfc8956e9ad225ffdf4eecbad7e94" },
-    { tag: "TEST",     text: "Test instance settle #1 — Kupang 14.90 mm < 30 mm, 2 GEN paid out", tx: "0x9100241c8919b8bd7d99c6fcfc37c5ae16e0a4291a787d58c79a6cf1c2bf5253" },
-    { tag: "TEST",     text: "Test instance settle #2 — Bogor 47.30 mm, no payout", tx: "0x4ef32ae9b72cefefc08edbc188c780767865e50418fe15d64d89ad615dcf0b97" },
+    { tag: "DEPLOYED", text: "RainShield v2 production contract deployed (settle delay 2 days)", tx: "0x2f6a46779ec89dc07e78044bb91e0e6b32f08da5280e26d3a762452ca837a039" },
+    { tag: "TEST", text: "v2 test instance deployed (clock-offset copy, separate contract)", tx: "0x0ae3286ac7a2c1eeef332c71193b11b47a1a8946b26f4cad0c07086409b7092b" },
+    { tag: "TEST", text: "REJECTED — one-day policy with a 5,000 mm threshold", tx: "0x924af1751b07971f3a19d5e5ca50c79bc50dd26e96f112448f2c49ab4aab6030" },
+    { tag: "TEST", text: "REJECTED — settle #4 on its final covered day (settle delay 0)", tx: "0x43186bbe9bc0de3aaba656861da3d11c5668aa5375ff601b1818e106500c7720" },
+    { tag: "TEST", text: "Clock restored to the real date (offset 0)", tx: "0x112e7e206e8490d290ec971fdc0ad2b8b55924d40d356b4245c146ea2022c3a2" },
+    { tag: "TEST", text: "expire #1 past the grace period — Kupang 0.30 mm < 20 mm, 2 GEN PAID, not refunded", tx: "0x1704608b0ae6859d4ce42b172e2db065ffaed358ea55754ac54774c607ac405a" },
+    { tag: "TEST", text: "settle #2 — Kupang 14.90 mm < 30 mm, 2 GEN paid out", tx: "0x77653957bd0eab189da407549dcfba897c2b6a298b022f6bbf0b02c9df482fbc" },
+    { tag: "TEST", text: "settle #3 — Bogor 47.30 mm, no payout", tx: "0x29dcbcd475aded617950447a9783d829ca3f6db6749addbad27f7459c3d25ca4" },
+    { tag: "TEST", text: "settle #4 after its window finished — Bogor 39.10 mm, no payout", tx: "0x599f2789a99d69eb11dc52ff9c4d67a7234a7f11177bace4c08f3c95ff6273b9" },
   ],
-  // policy id -> { status: "PAID_OUT" | "NO_PAYOUT", observed_mm: "12.30" }
-  settlements: {},
-  // Recorded 2026-11-27; replaced by the live read when the RPC answers.
-  poolRecorded: { capital_wei: "10700000000000000000", locked_wei: "7000000000000000000", free_wei: "3700000000000000000",
-    total_premiums_wei: "700000000000000000", total_paid_out_wei: "0", policies: 3 },
-  settleTx: {},   // policy id -> settle transaction hash (production contract)
-  // Separate settle-path test instance (clock-offset copy). Fallback values
-  // below are the results recorded on 2026-11-27; the page replaces them
-  // with a live read when the RPC answers.
+  poolRecorded: null,       // production: filled after seeding is confirmed
+  policiesRecorded: [],
+  productsRecorded: [],
+  settleTx: {},
+  // Separate v2 test instance (clock-offset copy). Fallback values are the
+  // results recorded on 2026-11-27; replaced by a live read when the RPC answers.
   test: {
-    contract: "0xf144e2C2ab7537727c3Ea039654E8D070ce2FC71",
-    poolRecorded: { capital_wei: "8400000000000000000", locked_wei: "0", free_wei: "8400000000000000000",
-      total_premiums_wei: "400000000000000000", total_paid_out_wei: "2000000000000000000", policies: 2 },
-    names: { 1: "Kupang (NTT), dry fortnight", 2: "Bogor, wet fortnight" },
-    settleTx: {
-      1: "0x9100241c8919b8bd7d99c6fcfc37c5ae16e0a4291a787d58c79a6cf1c2bf5253",
-      2: "0x4ef32ae9b72cefefc08edbc188c780767865e50418fe15d64d89ad615dcf0b97",
-    },
-    fallback: [
-      { id: 1, lat_e4: -101800, lon_e4: 1236100, start_date: "2026-10-05", end_date: "2026-10-18", threshold_mm: 30,
-        insured_wei: "2000000000000000000", premium_wei: "200000000000000000", status: "PAID_OUT", observed_mm_x100: 1490 },
-      { id: 2, lat_e4: -66000, lon_e4: 1068000, start_date: "2026-11-01", end_date: "2026-11-14", threshold_mm: 30,
-        insured_wei: "2000000000000000000", premium_wei: "200000000000000000", status: "NO_PAYOUT", observed_mm_x100: 4730 },
-    ],
+    contract: "0xAda294e2487529196913Aa725Fb18E1B4A65d0A0",
+    poolRecorded: {"capital_wei": "6760000000000000000", "locked_wei": "0", "free_wei": "6760000000000000000", "total_premiums_wei": "760000000000000000", "total_paid_out_wei": "4000000000000000000", "policies": 4},
+    productsRecorded: [{"id": 1, "name": "Kupang (NTT) dryland", "lat_e4": -101800, "lon_e4": 1236100, "min_days": 7, "max_days": 31, "max_mm_per_day": 3, "premium_bps": 1000, "max_exposure_wei": "10000000000000000000", "exposure_wei": "0", "active": true}, {"id": 2, "name": "Bogor", "lat_e4": -66000, "lon_e4": 1068000, "min_days": 7, "max_days": 31, "max_mm_per_day": 6, "premium_bps": 1200, "max_exposure_wei": "10000000000000000000", "exposure_wei": "0", "active": true}],
+    settleTx: { 1: "0x1704608b0ae6859d4ce42b172e2db065ffaed358ea55754ac54774c607ac405a", 2: "0x77653957bd0eab189da407549dcfba897c2b6a298b022f6bbf0b02c9df482fbc", 3: "0x29dcbcd475aded617950447a9783d829ca3f6db6749addbad27f7459c3d25ca4", 4: "0x599f2789a99d69eb11dc52ff9c4d67a7234a7f11177bace4c08f3c95ff6273b9" },
+    fallback: [{"id": 1, "product_name": "Kupang (NTT) dryland", "lat_e4": -101800, "lon_e4": 1236100, "start_date": "2026-08-01", "end_date": "2026-08-14", "threshold_mm": 20, "insured_wei": "2000000000000000000", "premium_wei": "200000000000000000", "status": "PAID_OUT", "observed_mm_x100": 30}, {"id": 2, "product_name": "Kupang (NTT) dryland", "lat_e4": -101800, "lon_e4": 1236100, "start_date": "2026-10-05", "end_date": "2026-10-18", "threshold_mm": 30, "insured_wei": "2000000000000000000", "premium_wei": "200000000000000000", "status": "PAID_OUT", "observed_mm_x100": 1490}, {"id": 3, "product_name": "Bogor", "lat_e4": -66000, "lon_e4": 1068000, "start_date": "2026-11-01", "end_date": "2026-11-14", "threshold_mm": 30, "insured_wei": "2000000000000000000", "premium_wei": "240000000000000000", "status": "NO_PAYOUT", "observed_mm_x100": 4730}, {"id": 4, "product_name": "Bogor", "lat_e4": -66000, "lon_e4": 1068000, "start_date": "2026-11-10", "end_date": "2026-11-16", "threshold_mm": 30, "insured_wei": "1000000000000000000", "premium_wei": "120000000000000000", "status": "NO_PAYOUT", "observed_mm_x100": 3910}],
   },
 };
 const EXPLORER = "https://explorer-studio.genlayer.com";
-const PREMIUM_BPS = 1000;
-
-const POLICIES = [
-  { id: 1, name: "Yogyakarta rice, 3-day demo", lat: "-7.8000", lon: "110.3600", start: "2026-11-24", end: "2026-11-26", threshold: 20, insured: 2 },
-  { id: 2, name: "Central Lombok maize, 2 weeks", lat: "-8.7000", lon: "116.2700", start: "2026-12-01", end: "2026-12-14", threshold: 60, insured: 3 },
-  { id: 3, name: "Kupang (NTT) dryland, December", lat: "-10.1800", lon: "123.6100", start: "2026-12-01", end: "2026-12-31", threshold: 120, insured: 2 },
-];
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const short = (h) => h.slice(0, 6) + "…" + h.slice(-4);
@@ -265,12 +263,12 @@ if (/^https:\/\/github\.com\//.test(DEPLOYMENT.repoUrl)) {
 
 const gen = (wei) => { const n = Number(BigInt(String(wei)) / 10n ** 14n) / 10000; return String(n); };
 const e4 = (v) => (Number(v) / 10000).toFixed(4);
-const NAMES = Object.fromEntries(POLICIES.map((p) => [p.id, p.name]));
+const NAMES = {};
 
 function policyCard(p, names, settleTx) {
   const st = String(p.status);
   const cls = st === "ACTIVE" ? "wait" : st === "PAID_OUT" ? "paid" : st === "NO_PAYOUT" ? "nopay" : "wait";
-  const label = st === "ACTIVE" ? "Awaiting settlement" : st === "PAID_OUT" ? "Drought · paid out" : st === "NO_PAYOUT" ? "No payout" : esc(st);
+  const label = st === "ACTIVE" ? "Awaiting settlement" : st === "PAID_OUT" ? "Drought · paid out" : st === "NO_PAYOUT" ? "No payout" : st === "EXPIRED" ? "No data · premium refunded" : esc(st);
   const seen = Number(p.observed_mm_x100) >= 0;
   const mm = seen ? Number(p.observed_mm_x100) / 100 : 0;
   const thr = Number(p.threshold_mm);
@@ -281,7 +279,7 @@ function policyCard(p, names, settleTx) {
   const tx = settleTx && isTx(settleTx[p.id] || "")
     ? '<a href="' + EXPLORER + "/tx/" + settleTx[p.id] + '" target="_blank" rel="noopener">Settle transaction ↗</a>' : "";
   const lat = e4(p.lat_e4), lon = e4(p.lon_e4);
-  return '<article class="policy ' + cls + '"><header><div><p class="eyebrow">Policy #' + Number(p.id) + "</p><h3>" + esc(names[p.id] || "Policy") + '</h3></div><span class="pill ' + cls + '">' + label + "</span></header>" +
+  return '<article class="policy ' + cls + '"><header><div><p class="eyebrow">Policy #' + Number(p.id) + "</p><h3>" + esc(p.product_name || names[p.id] || "Policy") + '</h3></div><span class="pill ' + cls + '">' + label + "</span></header>" +
     '<dl class="facts"><div><dt>Location</dt><dd>' + lat + ", " + lon + "</dd></div><div><dt>Cover window (UTC)</dt><dd>" + '<span class="nw">' + esc(p.start_date) + '</span> → <span class="nw">' + esc(p.end_date) + "</span>" +
     "</dd></div><div><dt>Insured</dt><dd>" + gen(p.insured_wei) + " GEN</dd></div><div><dt>Premium</dt><dd>" + gen(p.premium_wei) + " GEN</dd></div></dl>" + gauge +
     '<footer><a href="' + urlFor(lat, lon, esc(p.start_date), esc(p.end_date)) + '" target="_blank" rel="noopener">Rainfall source ↗</a>' + tx + "</footer></article>";
@@ -292,22 +290,25 @@ function poolCard(pool) {
   return tiles.map(([k, v]) => '<div class="tile"><p class="eyebrow">' + k + '</p><p class="tile-v">' + v + "</p></div>").join("");
 }
 
+function productCard(p) {
+  return '<div class="tile"><p class="eyebrow">Product #' + Number(p.id) + (p.active ? "" : " · closed") + '</p><p class="tile-v" style="font-size:1.05rem">' + esc(p.name) + "</p>" +
+    '<p class="fine" style="margin:.4rem 0 0">' + e4(p.lat_e4) + ", " + e4(p.lon_e4) + "<br>Window " + Number(p.min_days) + "–" + Number(p.max_days) + " days<br>Threshold ≤ " + Number(p.max_mm_per_day) +
+    " mm per covered day<br>Premium " + (Number(p.premium_bps) / 100) + " %<br>Exposure " + gen(p.exposure_wei) + " / " + gen(p.max_exposure_wei) + " GEN</p></div>";
+}
+const EMPTY = '<p class="fine">Nothing recorded yet. This fills in from the contract when the live read answers.</p>';
 // Fallback render (recorded values) so the page is useful even if the RPC is down.
-const fallbackMain = POLICIES.map((p) => {
-  const s = DEPLOYMENT.settlements[p.id];
-  return { id: p.id, lat_e4: Math.round(Number(p.lat) * 10000), lon_e4: Math.round(Number(p.lon) * 10000), start_date: p.start, end_date: p.end,
-    threshold_mm: p.threshold, insured_wei: String(BigInt(p.insured) * 10n ** 18n), premium_wei: String(BigInt(p.insured) * 10n ** 18n * BigInt(PREMIUM_BPS) / 10000n),
-    status: s ? s.status : "ACTIVE", observed_mm_x100: s ? Math.round(Number(s.observed_mm) * 100) : -1 };
-});
 const T = DEPLOYMENT.test;
-document.getElementById("policies").innerHTML = fallbackMain.map((p) => policyCard(p, NAMES, DEPLOYMENT.settleTx)).join("");
-document.getElementById("test-policies").innerHTML = T.fallback.map((p) => policyCard(p, T.names, T.settleTx)).join("");
+document.getElementById("policies").innerHTML = DEPLOYMENT.policiesRecorded.length ? DEPLOYMENT.policiesRecorded.map((p) => policyCard(p, NAMES, DEPLOYMENT.settleTx)).join("") : EMPTY;
+document.getElementById("products").innerHTML = DEPLOYMENT.productsRecorded.length ? DEPLOYMENT.productsRecorded.map(productCard).join("") : EMPTY;
+document.getElementById("test-products").innerHTML = T.productsRecorded.map(productCard).join("");
+document.getElementById("test-policies").innerHTML = T.fallback.map((p) => policyCard(p, NAMES, T.settleTx)).join("");
 document.getElementById("test-link").innerHTML = '<a href="' + EXPLORER + "/address/" + T.contract + '" target="_blank" rel="noopener">' + short(T.contract) + "</a>";
-document.getElementById("pool").innerHTML = poolCard(DEPLOYMENT.poolRecorded);
+document.getElementById("prev-links").innerHTML = '<a href="' + EXPLORER + "/address/" + DEPLOYMENT.previous.contract + '" target="_blank" rel="noopener">' + short(DEPLOYMENT.previous.contract) + '</a> and its test instance <a href="' + EXPLORER + "/address/" + DEPLOYMENT.previous.test + '" target="_blank" rel="noopener">' + short(DEPLOYMENT.previous.test) + "</a>";
+document.getElementById("pool").innerHTML = DEPLOYMENT.poolRecorded ? poolCard(DEPLOYMENT.poolRecorded) : EMPTY;
 document.getElementById("test-pool").innerHTML = poolCard(T.poolRecorded);
 
 // Live read, straight from both contracts (read-only, no wallet, no transactions).
-window.__rainshield = { policyCard, poolCard, NAMES, T, DEPLOYMENT };
+window.__rainshield = { policyCard, poolCard, productCard, NAMES, T, DEPLOYMENT, EMPTY };
 
 const ev = document.getElementById("events");
 if (DEPLOYMENT.events.length === 0) {
@@ -359,14 +360,17 @@ try {
   const client = createClient({ chain: studionet, account: createAccount(generatePrivateKey()) });
   const read = (address, functionName, args = []) => client.readContract({ address, functionName, args });
   const main = R.DEPLOYMENT.contract, test = R.T.contract;
-  const [pool, policies, tpool, tpolicies, offset] = await Promise.all([
-    read(main, "pool_state"), read(main, "list_policies"),
-    read(test, "pool_state"), read(test, "list_policies"), read(test, "get_clock_offset_days"),
+  const [pool, policies, products, tpool, tpolicies, tproducts, offset] = await Promise.all([
+    read(main, "pool_state"), read(main, "list_policies"), read(main, "list_products"),
+    read(test, "pool_state"), read(test, "list_policies"), read(test, "list_products"), read(test, "get_clock_offset_days"),
   ]);
+  const prods = JSON.parse(products), pols = JSON.parse(policies);
+  document.getElementById("products").innerHTML = prods.length ? prods.map(R.productCard).join("") : R.EMPTY;
+  document.getElementById("test-products").innerHTML = JSON.parse(tproducts).map(R.productCard).join("");
   document.getElementById("pool").innerHTML = R.poolCard(JSON.parse(pool));
-  document.getElementById("policies").innerHTML = JSON.parse(policies).map((p) => R.policyCard(p, R.NAMES, R.DEPLOYMENT.settleTx)).join("");
+  document.getElementById("policies").innerHTML = pols.length ? pols.map((p) => R.policyCard(p, R.NAMES, R.DEPLOYMENT.settleTx)).join("") : R.EMPTY;
   document.getElementById("test-pool").innerHTML = R.poolCard(JSON.parse(tpool));
-  document.getElementById("test-policies").innerHTML = JSON.parse(tpolicies).map((p) => R.policyCard(p, R.T.names, R.T.settleTx)).join("");
+  document.getElementById("test-policies").innerHTML = JSON.parse(tpolicies).map((p) => R.policyCard(p, R.NAMES, R.T.settleTx)).join("");
   document.getElementById("test-offset").textContent = String(offset) + " day(s)";
   status.className = "ok"; status.textContent = "Live from studionet · read " + new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC";
 } catch (e) {

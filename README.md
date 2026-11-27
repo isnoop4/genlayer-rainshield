@@ -4,10 +4,11 @@
 the payout is automatic.**
 
 RainShield is rain-index insurance for smallholder farmers on GenLayer
-studionet (chain 61999). A farmer buys a policy for a location, a coverage
-window and a rainfall threshold in millimetres, and pays a premium in GEN
-into a pool funded by underwriters. After the window ends anyone calls
-`settle(policy_id)`:
+studionet (chain 61999). Underwriters fund one shared pool. Cover is sold
+only inside **coverage products approved by the pool owner**. A farmer
+picks a product, a coverage window and a rainfall threshold inside that
+product's limits and pays the product's premium in GEN. Once the whole
+window has finished anyone calls `settle(policy_id)`:
 
 1. The contract itself fetches the observed daily rainfall for that
    location and window from the public Open-Meteo archive API (no API key)
@@ -22,28 +23,75 @@ No claims adjuster, no dispute court, no off-chain oracle operator, and no
 LLM: the outcome is a number from a public source, so the settlement note
 stored on-chain is built deterministically from that number.
 
-## Live deployment (studionet, chain 61999)
+## What changed in version 2
 
-- **Contract:** `0x7865A29Ed8a6aFe923e29e86930f853F983Ea7f2`
-- **Explorer:** https://explorer-studio.genlayer.com/address/0x7865A29Ed8a6aFe923e29e86930f853F983Ea7f2
-- **Deployer:** `0xfD7d408f5Cc0A4d507bDc41c48B4A00A8C9Fc399`
-- **Deploy tx:** `0x93ecaa7c9e485f87df52561e98a445b7f022f5806b51f984317039abf6564ec2` (premium 1000 bps, settle delay 2 days)
-- **Pool deposit, 10 GEN:** `0x215abc9aed8022512352aa3708194d1615f34b4128c6efb833a9e2e3ccc5c494`
-- **Policy #1** Yogyakarta, 2026-11-24..26, < 20 mm, 2 GEN: `0x0f9653a6dbb68fb1ae6f920013e4f492305d1d3fa5923ca5dbbd847ffa9c6720`
-- **Policy #2** Central Lombok, 2026-12-01..14, < 60 mm, 3 GEN: `0xe5ede5880a9ab78ccf97a289a829d62e7b9947a3d720c6b7ce8e65848658f27b`
-- **Policy #3** Kupang, 2026-12-01..31, < 120 mm, 2 GEN: `0x6203eabd6a34a73723fb8f7f72eaca6ba9929e2ef7dd1bbdc99281c8d12777d9`
+| Risk in version 1 | Rule in version 2 |
+|---|---|
+| Any buyer could choose any threshold up to 5,000 mm on any window at one flat premium, so a near-certain payout could be bought. | Policies exist only inside owner-approved products. A product fixes the location, the window length (never under 7 days), a threshold cap in mm per covered day (never above 10), its own premium (1 % to 50 %) and an exposure cap. `buy_policy` refuses anything outside those limits. A one-day policy with a 5,000 mm threshold is rejected, and the owner cannot register a product that would allow one. |
+| `settle` was allowed on the final covered day when the settle delay was 0. | `settle` is refused until the day after the final covered day plus the settle delay. This holds with a delay of 0. |
+| `expire` refunded the premium 60 days after the window without looking at the rainfall, which could cancel a payable claim. | `expire` first reads the rainfall with the same validator consensus as `settle`. With valid data the policy is closed normally and a drought is paid in full. The premium is refunded only when no valid data is available. |
 
-All FINALIZED. Pool after seeding: capital 10.7 GEN, locked 7 GEN, free
-3.7 GEN, premiums collected 0.7 GEN, 3 active policies. Full record in
-`deployment.json`.
+## Status of the live deployment (studionet, chain 61999)
 
-**Production policies are not settled yet.** Cover must start after the
-purchase date, so the first production policy (#1) can only be settled from
-2026-11-28 UTC. The settle path itself has been run live on a separate test
-instance, with one payout and one no-payout; see "Settle-path test instance"
-below.
+Deployer of every contract below: `0xfD7d408f5Cc0A4d507bDc41c48B4A00A8C9Fc399`.
 
-- **Demo page:** https://isnoop4.github.io/genlayer-rainshield/
+- **v2 test instance (complete):** `0xAda294e2487529196913Aa725Fb18E1B4A65d0A0`
+  (https://explorer-studio.genlayer.com/address/0xAda294e2487529196913Aa725Fb18E1B4A65d0A0). Every step below is finalized.
+- **v2 production contract (deployed, seeding not finished):**
+  `0x221e76926c7629709a25a57160dc95fbFbEadE70` (https://explorer-studio.genlayer.com/address/0x221e76926c7629709a25a57160dc95fbFbEadE70), deploy tx
+  `0x2f6a46779ec89dc07e78044bb91e0e6b32f08da5280e26d3a762452ca837a039`, settle delay 2 days. Products, pool capital and
+  policies were not confirmed on this contract when this README was
+  written. See `deployment.json` for what is recorded.
+- **Previous version (superseded, left untouched):** production
+  `0x7865A29Ed8a6aFe923e29e86930f853F983Ea7f2` and its test instance
+  `0xf144e2C2ab7537727c3Ea039654E8D070ce2FC71`. The old production contract
+  still holds its 10 GEN pool and three unsettled policies. Its source,
+  scripts and results are kept in `previous/`.
+
+## Test instance: the three review cases on real rainfall
+
+The test instance is `contracts/rainshield_testclock.py`, generated from the
+production contract by `tools/make_testclock.py`. It differs in one thing:
+an owner-set clock offset. It is a **test instance, not the production
+contract**. The clock was moved back only to buy policies for windows that
+are already in the past and to put the contract's date on a final covered
+day. It was restored to offset 0 before any policy was closed. Rainfall is
+real Open-Meteo archive data fetched by every validator.
+
+Deployed with settle delay 0 and two products: Kupang (NTT) dryland
+(-10.18, 123.61; 7 to 31 days; at most 3 mm per day; premium 10 %) and Bogor
+(-6.60, 106.80; 7 to 31 days; at most 6 mm per day; premium 12 %).
+
+| Case | Result on-chain | Independent Open-Meteo read |
+|---|---|---|
+| One-day policy, 5,000 mm threshold (product #1) | Rejected: transaction finalized with a contract error, no policy created | not applicable |
+| Settle policy #4 (Bogor, 2026-11-10 to 2026-11-16) with the contract's date on 2026-11-16, settle delay 0 | Rejected: transaction finalized with a contract error, policy stayed ACTIVE | not applicable |
+| Policy #1 (Kupang, 2026-08-01 to 2026-08-14, under 20 mm), closed with `expire` more than 60 days after its window | PAID_OUT, observed 0.30 mm, 2 GEN paid to the farmer, premium not refunded | 0.3 mm |
+| Policy #2 (Kupang, 2026-10-05 to 2026-10-18, under 30 mm), `settle` | PAID_OUT, observed 14.90 mm, 2 GEN paid | 14.9 mm |
+| Policy #3 (Bogor, 2026-11-01 to 2026-11-14, under 30 mm), `settle` | NO_PAYOUT, observed 47.30 mm | 47.3 mm |
+| Policy #4 (Bogor, 2026-11-10 to 2026-11-16, under 30 mm), `settle` after the window finished | NO_PAYOUT, observed 39.10 mm | 39.1 mm |
+
+Pool after the run: capital 6.76 GEN, locked 0, premiums collected 0.76 GEN,
+paid out 4 GEN. Full record: `testclock-results.json`.
+
+| Step | Transaction | Status |
+|---|---|---|
+| deploy TEST INSTANCE (settle delay 0 d, clock offset 150 d) | `0x0ae3286ac7a2c1eeef332c71193b11b47a1a8946b26f4cad0c07086409b7092b` | FINALIZED / FINISHED_WITH_RETURN |
+| add_product #1 Kupang (NTT) dryland (7-31 d, <= 3 mm/day, premium 10 %, cap 10 GEN) | `0x27065da70a52ab0b224a981cc7cfaf56e6a8a3e217b639bfc8cd205c674bca71` | FINALIZED / FINISHED_WITH_RETURN |
+| add_product #2 Bogor (7-31 d, <= 6 mm/day, premium 12 %, cap 10 GEN) | `0x2c25d4088a82701cde95455107a6e7e083aab2d672546e33d7fa260b246a1fc7` | FINALIZED / FINISHED_WITH_RETURN |
+| deposit 10 GEN | `0x95b8950f37abaf1a374e20d4adfc704aa8a3becba01ce1111dd148a552156e1e` | FINALIZED / FINISHED_WITH_RETURN |
+| buy_policy #1 Kupang 2026-08-01..2026-08-14, < 20 mm, 2 GEN (will be past the 60-day grace period) | `0x56131c4287147fb423073950f1e848627a23e48e0585db37db438ef496ce8d6f` | FINALIZED / FINISHED_WITH_RETURN |
+| buy_policy #2 Kupang 2026-10-05..2026-10-18, < 30 mm, 2 GEN | `0x4b110e6431893bddb4d6ac19a2b823d738879685f838b44a4d799130e1d142c5` | FINALIZED / FINISHED_WITH_RETURN |
+| buy_policy #3 Bogor 2026-11-01..2026-11-14, < 30 mm, 2 GEN | `0xae3864874090f6dadc11c63768fa0c9b5a74c7e1a1a7277b0b5625c66089d7ae` | FINALIZED / FINISHED_WITH_RETURN |
+| buy_policy #4 Bogor 2026-11-10..2026-11-16, < 30 mm, 1 GEN | `0x0abd4a134d9ff1f8e35da41863644a035bce183d37b60f7a741c5e80692fd053` | FINALIZED / FINISHED_WITH_RETURN |
+| REJECTED: one-day policy with a 5,000 mm threshold (product #1, 2026-08-01..2026-08-01) | `0x924af1751b07971f3a19d5e5ca50c79bc50dd26e96f112448f2c49ab4aab6030` | FINALIZED / FINISHED_WITH_ERROR |
+| set_clock_offset_days (contract date = 2026-11-16, final covered day of policy #4) | `0x9a72df6fc112174f1f6da46ab977ead3ab802411c8ba902db9f015bae02f383f` | FINALIZED / FINISHED_WITH_RETURN |
+| REJECTED: settle #4 on its final covered day (settle delay 0) | `0x43186bbe9bc0de3aaba656861da3d11c5668aa5375ff601b1818e106500c7720` | FINALIZED / FINISHED_WITH_ERROR |
+| set_clock_offset_days 0 (clock restored to the real date) | `0x112e7e206e8490d290ec971fdc0ad2b8b55924d40d356b4245c146ea2022c3a2` | FINALIZED / FINISHED_WITH_RETURN |
+| expire #1 (more than 60 days after its window; valid data, payable) | `0x1704608b0ae6859d4ce42b172e2db065ffaed358ea55754ac54774c607ac405a` | FINALIZED / FINISHED_WITH_RETURN |
+| settle #2 | `0x77653957bd0eab189da407549dcfba897c2b6a298b022f6bbf0b02c9df482fbc` | FINALIZED / FINISHED_WITH_RETURN |
+| settle #3 | `0x29dcbcd475aded617950447a9783d829ca3f6db6749addbad27f7459c3d25ca4` | FINALIZED / FINISHED_WITH_RETURN |
+| settle #4 (after its window finished) | `0x599f2789a99d69eb11dc52ff9c4d67a7234a7f11177bace4c08f3c95ff6273b9` | FINALIZED / FINISHED_WITH_RETURN |
 
 ## Why GenLayer
 
@@ -77,147 +125,78 @@ a quick demo.
 
 ## Contract — `contracts/rainshield.py`
 
-Constructor: `RainShield(premium_bps: u256, settle_delay_days: u256)`
-— `premium_bps` 1–5000 (1000 = 10 % of the insured amount),
-`settle_delay_days` 0–30.
+Constructor: `RainShield(settle_delay_days)`. The deployer is the pool owner.
 
-| Method | Kind | What it does |
+| Method | Who | What |
 |---|---|---|
-| `deposit() -> u256` | write, payable | Underwriter adds GEN, receives pool shares at the current share price |
-| `withdraw(share_amount: u256) -> u256` | write | Burns shares for GEN; refused if it would touch capital locked behind active policies |
-| `quote_premium(insured_wei: u256) -> u256` | view | Premium for an insured amount |
-| `buy_policy(lat_e4: int, lon_e4: int, start_date: str, end_date: str, threshold_mm: u256, insured_wei: u256) -> u256` | write, payable | Farmer buys a policy; value must equal the premium exactly |
-| `settle(policy_id: u256) -> str` | write | Fetches rainfall, validators agree, pays out or keeps the premium. Returns `PAID_OUT` or `NO_PAYOUT` |
-| `expire(policy_id: u256) -> u256` | write | 60 days after the window with no settlement: refunds the premium, releases the capital |
-| `get_policy(policy_id: u256) -> str` | view | One policy as JSON |
-| `list_policies() -> str` | view | All policies as JSON |
-| `policy_count() -> u256` | view | Number of policies |
-| `rainfall_url(policy_id: u256) -> str` | view | Exact Open-Meteo URL for a policy |
-| `pool_state() -> str` | view | Capital, locked, free, shares, premium rate, totals (JSON) |
-| `shares_of(underwriter: Address) -> u256` | view | Shares held |
-| `share_value(underwriter: Address) -> u256` | view | Current GEN value of those shares (wei) |
-| `contract_balance() -> u256` | view | GEN held by the contract |
-| `set_premium_bps(new_premium_bps: u256)` | write | Owner only; applies to future policies |
+| `add_product(name, lat_e4, lon_e4, min_days, max_days, max_mm_per_day, premium_bps, max_exposure_wei)` | owner | Approve one coverage configuration. |
+| `set_product_active(product_id, active)` | owner | Open or close a product for new policies. |
+| `deposit()` payable / `withdraw(share_amount)` | underwriters | Share-based pool. Only free capital can be withdrawn. |
+| `buy_policy(product_id, start_date, end_date, threshold_mm, insured_wei)` payable | farmer | Must fit the product, start after today, pay the exact premium, and fit the pool's free capital and the product's exposure cap. |
+| `settle(policy_id)` | anyone | From the day after the final covered day plus the settle delay. |
+| `expire(policy_id)` | anyone | More than 60 days after the window. Reads rainfall first; refunds only without valid data. |
+| views | anyone | `list_products`, `get_product`, `max_threshold_mm`, `quote_premium`, `list_policies`, `get_policy`, `rainfall_url`, `pool_state`, `shares_of`, `share_value`, `contract_balance`, `policy_count` |
 
-Units: money is GEN in wei. `lat_e4` / `lon_e4` are degrees × 10,000 as
-integers (`-7.8` → `-78000`). `threshold_mm` is whole millimetres. Observed
-rainfall is stored in hundredths of a millimetre (`observed_mm_x100`).
-
-Rules enforced on purchase:
-
-- latitude −90…90, longitude −180…180, valid `YYYY-MM-DD` dates
-- window of 1–92 days that starts **after today (UTC)** — no cover for
-  weather that is already known
-- threshold 1–5000 mm, premium must be > 0 and paid exactly
-- **solvency guard:** the pool's free capital (capital − locked) must cover
-  the full insured amount, which is then locked until settlement
-
-Consensus in `settle` (`gl.vm.run_nondet_unsafe`): the leader returns
-`{status, total_x100, days}`. A validator re-runs the fetch and accepts
-only if the status matches and, for `OK`, both totals are on the same side
-of the threshold and differ by at most `max(1.00 mm, 2 % of the leader's
-total)`.
+Units: GEN in wei, coordinates in degrees x 10,000, thresholds in whole
+millimetres, observed rainfall in hundredths of a millimetre.
 
 ## Tests and lint
 
 ```
 genvm-lint check contracts/rainshield.py
+genvm-lint check contracts/rainshield_testclock.py
 python -m pytest tests/ -v
 ```
 
-13 direct-mode tests (web mocked, clock warped): pool deposit, policy
-purchase and locking, input validation, solvency guard on sale and on
-withdraw, drought payout, wet-season no payout, too-early settlement,
-incomplete or unreachable data, validator tolerance (accepts +0.6 mm,
-rejects +20 mm, rejects a different outcome, rejects an unreachable API,
-rejects totals 0.1 mm apart on opposite sides of the threshold), expiry
-refund, admin and constructor guards.
+24 direct-mode tests (web calls mocked, no network). The three review cases
+have their own tests:
 
-## Settle-path test instance
+- `test_steward_one_day_5000mm_policy_is_rejected`
+- `test_steward_final_day_settlement_is_rejected` (and
+  `test_steward_final_day_plus_delay_is_rejected`)
+- `test_steward_payable_policy_after_grace_period_is_paid_not_refunded`
 
-The production contract above cannot settle a policy until its window has
-ended, so to exercise `settle` end to end without waiting, a **separate test
-instance** was deployed. It is not the production contract and holds no
-production policies.
+Product rules are covered by `test_only_owner_approves_products`,
+`test_product_parameter_guards`, `test_product_window_and_premium_rules`,
+`test_product_exposure_cap_and_release` and
+`test_closed_product_sells_nothing_new`.
 
-- Source: `contracts/rainshield_testclock.py` (`RainShieldTestClock`). It is
-  `contracts/rainshield.py` plus one thing: an owner-set `clock_offset_days`
-  that moves the contract's date back. Nothing else differs: same rainfall
-  URL, same validator comparison, same payout logic.
-- Address: [`0xf144e2C2ab7537727c3Ea039654E8D070ce2FC71`](https://explorer-studio.genlayer.com/address/0xf144e2C2ab7537727c3Ea039654E8D070ce2FC71)
-- What was moved: only the date, and only so two policies could be bought for
-  windows that are already in the past. The clock was then restored to the
-  real date (offset 0) before settling. The rainfall is real Open-Meteo
-  archive data, fetched by the leader and re-fetched by every validator.
-- Script: `deploy/testclock.mjs`. Full output: `testclock-results.json`.
+## Deploy and run
 
-Run on 2026-11-27, every transaction FINALIZED with MAJORITY_AGREE:
-
-| Step | Result | Transaction |
-| --- | --- | --- |
-| Deploy (premium 10 %, settle delay 2 d, clock offset 60 d) | deployed | `0x3339c3c64d637453bb9e62d791be3ed40f6dfc8956e9ad225ffdf4eecbad7e94` |
-| Deposit 10 GEN | pool funded | `0x2c4c187db7ce71c72709cf156e43266afd1f1ad33dde8bcd5396745dba3f5f27` |
-| Buy policy #1, Kupang (NTT), 2026-10-05..18, < 30 mm, 2 GEN | ACTIVE | `0x52cf4f72e45dbf5a847e1de272ebe8f5a84cf06e4ec0a7f9a59241c5ee436fc3` |
-| Buy policy #2, Bogor, 2026-11-01..14, < 30 mm, 2 GEN | ACTIVE | `0x5e5ea1016e7ccdd5c429701a58d20224e394cfdd13e65f537b190f131fad4202` |
-| Restore clock (offset 0) | real date | `0xe16f4f01df8d5a0b6d9ca3e63dc39167b83c137ca0d291256fb2883c8d61f3a3` |
-| Settle #1 | **PAID_OUT**: 14.90 mm observed, below 30 mm, 2 GEN sent to the farmer | `0x9100241c8919b8bd7d99c6fcfc37c5ae16e0a4291a787d58c79a6cf1c2bf5253` |
-| Settle #2 | **NO_PAYOUT**: 47.30 mm observed, premium stays in the pool | `0x4ef32ae9b72cefefc08edbc188c780767865e50418fe15d64d89ad615dcf0b97` |
-
-Pool after the run: 8.4 GEN capital, 0 locked, 0.4 GEN premiums collected,
-2 GEN paid out.
-
-Limits of this test: a clock that the owner can move would be unacceptable in
-production, which is why it exists only in the test file. It shows that the
-settle logic and validator agreement work on live data; it is not a
-settlement of a production policy.
-
-## Deploy and seed
-
-`genlayer-js` 2.x is the only dependency (`package.json`). Install it yourself
-before running the scripts; nothing in this repo installs anything. Studionet
-charges protocol fees, so the scripts estimate a fee deposit for every deploy
-and write and send it with the transaction; unused budget is refunded at
-finalization. `node deploy/interact.mjs state` is read-only and needs no key.
+Dependency: `genlayer-js` 2.2.0 (studionet charges protocol fees, every
+write carries a fee estimate). The key is read from the `PRIVATE_KEY`
+environment variable only; use a testnet-only key.
 
 ```
-PRIVATE_KEY=0x<testnet key> node deploy/deploy.mjs
-CONTRACT=0x… PRIVATE_KEY=0x<testnet key> node deploy/interact.mjs seed
-CONTRACT=0x… PRIVATE_KEY=0x<testnet key> POLICY_ID=1 node deploy/interact.mjs settle
-CONTRACT=0x… PRIVATE_KEY=0x<testnet key> node deploy/interact.mjs state
+MODE=test node deploy/v2.mjs         # test instance: deploy and run all cases
+MODE=production node deploy/v2.mjs   # production: deploy, products, pool, policies
+node deploy/state.mjs [0x<contract>] # read-only state, no key
 ```
 
-- `deploy.mjs` — optional `PREMIUM_BPS` (default 1000) and
-  `SETTLE_DELAY_DAYS` (default 2). Writes `deployment.json`.
-- `interact.mjs seed` — deposits `DEPOSIT_GEN` (default 10) and buys the
-  policies in `data/policies.json` whose window starts after today.
-- `interact.mjs buy` — one policy from env `LAT_E4 LON_E4 START END
-  THRESHOLD_MM INSURED_GEN`.
-- The private key is read from the environment only and is never printed
-  or written to disk. Use a testnet-only key.
-
-Because cover must start after today, the first settlement can happen at
-the earliest `settle_delay_days` after the first demo window ends. With
-the defaults and the 3-day demo policy that is a few days after deployment.
+`deploy/v2.mjs` records each transaction hash as soon as it is known and
+never sends a recorded step twice. On a re-run it first confirms any step
+whose outcome was not recorded.
 
 ## Demo page
 
-`docs/index.html` is a read-only page for GitHub Pages. On every load it
-reads `pool_state` and `list_policies` from the production contract and from
-the settle-path test instance (genlayer-js 2.2.0 pinned from esm.sh, a
-throwaway in-memory account, no wallet), so the pool figures and each
-policy's status and observed rainfall come from the chain. If the RPC cannot
-be reached it says so and shows the values recorded in its `DEPLOYMENT`
-object instead. It also explains the flow and has a settlement simulator
-that fetches the same Open-Meteo URL in the browser and applies the same
-rule. The page never sends a transaction.
+`docs/index.html` reads pool, products and policies from the production
+contract and the test instance on every load (read-only, no wallet). If the
+RPC does not answer it shows recorded values and says so.
 
 ## Known limits
 
-- One data source (Open-Meteo archive, ERA5-based re-analysis on a grid of
-  several kilometres). It is not a rain gauge on the farm; basis risk is
-  real.
-- The premium is a flat rate set by the owner, not priced per location or
-  season.
-- The clock is the transaction datetime (`gl.message_raw["datetime"]`),
-  compared at day granularity in UTC.
-- Studionet only; not audited. Do not use with real funds.
+- Product limits and premiums are set by the pool owner's judgement. They
+  are not derived from a climate model, and nothing on-chain checks that a
+  premium matches the real drought probability for that location.
+- The owner is a single address with no timelock. It can add or close
+  products; it cannot change a policy already sold.
+- `expire` refunds when every validator sees no valid data at that moment.
+  A temporary outage of the archive at that time would lead to a refund
+  even though data exists. `settle` can be called at any time before that.
+- One data source (Open-Meteo archive). Archive values can be revised.
+- Location is matched to the product exactly; the archive grid cell is a
+  few kilometres wide.
+- Not exercised live: the refund branch of `expire` (no valid data), the
+  exposure cap, closing a product, `withdraw`, a validator disagreeing with
+  the leader.
+- The test instance's clock offset exists only in the test contract.
