@@ -201,11 +201,15 @@ the defaults and the 3-day demo policy that is a few days after deployment.
 
 ## Demo page
 
-`docs/index.html` is a standalone static page for GitHub Pages: the flow,
-the three example policies, and a settlement simulator that fetches the
-same Open-Meteo URL in the browser and applies the same rule. The `DEPLOYMENT`
-object at the bottom of that file holds the public contract address and tx
-hashes it displays.
+`docs/index.html` is a read-only page for GitHub Pages. On every load it
+reads `pool_state` and `list_policies` from the production contract and from
+the settle-path test instance (genlayer-js 2.2.0 pinned from esm.sh, a
+throwaway in-memory account, no wallet), so the pool figures and each
+policy's status and observed rainfall come from the chain. If the RPC cannot
+be reached it says so and shows the values recorded in its `DEPLOYMENT`
+object instead. It also explains the flow and has a settlement simulator
+that fetches the same Open-Meteo URL in the browser and applies the same
+rule. The page never sends a transaction.
 
 ## Known limits
 
