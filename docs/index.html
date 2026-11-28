@@ -210,7 +210,7 @@
 // ============================================================================
 const DEPLOYMENT = {
   // RainShield v2 production contract. Seeding status is read live; the
-  // recorded fallback below is filled in once seeding is confirmed.
+  // recorded fallback below was filled after seeding was confirmed on 2026-11-28.
   contract: "0x221e76926c7629709a25a57160dc95fbFbEadE70",
   deployTx: "0x2f6a46779ec89dc07e78044bb91e0e6b32f08da5280e26d3a762452ca837a039",
   repoUrl: "https://github.com/isnoop4/genlayer-rainshield",
@@ -225,10 +225,18 @@ const DEPLOYMENT = {
     { tag: "TEST", text: "settle #2 — Kupang 14.90 mm < 30 mm, 2 GEN paid out", tx: "0x77653957bd0eab189da407549dcfba897c2b6a298b022f6bbf0b02c9df482fbc" },
     { tag: "TEST", text: "settle #3 — Bogor 47.30 mm, no payout", tx: "0x29dcbcd475aded617950447a9783d829ca3f6db6749addbad27f7459c3d25ca4" },
     { tag: "TEST", text: "settle #4 after its window finished — Bogor 39.10 mm, no payout", tx: "0x599f2789a99d69eb11dc52ff9c4d67a7234a7f11177bace4c08f3c95ff6273b9" },
+    { tag: "SEEDED", text: "add_product #1 Yogyakarta rice (7–31 d, ≤ 6 mm/day, premium 12 %, cap 6 GEN)", tx: "0xf076af87e5a2d7795d6d7b823b8d712469da363e474908bb6410b4c208cbd42e" },
+    { tag: "SEEDED", text: "add_product #2 Central Lombok maize (14–62 d, ≤ 5 mm/day, premium 10 %, cap 6 GEN)", tx: "0xaaf1d696ee58da90a1e72b70fe39a003d1d4be74d01675e1113c676a637cff4d" },
+    { tag: "SEEDED", text: "add_product #3 Kupang (NTT) dryland (14–92 d, ≤ 4 mm/day, premium 8 %, cap 6 GEN)", tx: "0x4bc786d75cfe65ed429402eb3fa44df195d6a0b0921a12731fb1fce864519548" },
+    { tag: "SEEDED", text: "deposit 10 GEN into the underwriting pool", tx: "0x23409fd95bd2850b91ee1a17385aba566349806c8ef8cb2be515d75677d5dbbf" },
+    { tag: "SEEDED", text: "buy_policy #1 Yogyakarta rice 2026-12-01..2026-12-14, < 60 mm, 2 GEN insured", tx: "0x2ee4431360462a703e1434990bbef65cf42c3e26590b3fda059f4942f9f7f7b3" },
+    { tag: "SEEDED", text: "buy_policy #2 Central Lombok maize 2026-12-01..2026-12-14, < 60 mm, 3 GEN insured", tx: "0xab3554c4309b908e26881ec8a87394e7a43c61a27ef8f1bd1f6b7dc6f250c238" },
+    { tag: "SEEDED", text: "buy_policy #3 Kupang dryland 2026-12-01..2026-12-31, < 120 mm, 2 GEN insured", tx: "0xba1482795260243bae9f8bf136cafe3194743c67527611ae98ff788d80f294f1" },
+    { tag: "SEEDED", text: "REJECTED — one-day policy with a 5,000 mm threshold on the production contract", tx: "0xd1078a7ca8abd0632c928eb2803b7e4343cceaa78e19f1835725629b478d3444" },
   ],
-  poolRecorded: null,       // production: filled after seeding is confirmed
-  policiesRecorded: [],
-  productsRecorded: [],
+  poolRecorded: {"capital_wei": "10700000000000000000", "locked_wei": "7000000000000000000", "free_wei": "3700000000000000000", "total_premiums_wei": "700000000000000000", "total_paid_out_wei": "0", "policies": 3},
+  policiesRecorded: [{"id": 1, "product_name": "Yogyakarta rice", "lat_e4": -78000, "lon_e4": 1103600, "start_date": "2026-12-01", "end_date": "2026-12-14", "threshold_mm": 60, "insured_wei": "2000000000000000000", "premium_wei": "240000000000000000", "status": "ACTIVE", "observed_mm_x100": -1}, {"id": 2, "product_name": "Central Lombok maize", "lat_e4": -87000, "lon_e4": 1162700, "start_date": "2026-12-01", "end_date": "2026-12-14", "threshold_mm": 60, "insured_wei": "3000000000000000000", "premium_wei": "300000000000000000", "status": "ACTIVE", "observed_mm_x100": -1}, {"id": 3, "product_name": "Kupang (NTT) dryland", "lat_e4": -101800, "lon_e4": 1236100, "start_date": "2026-12-01", "end_date": "2026-12-31", "threshold_mm": 120, "insured_wei": "2000000000000000000", "premium_wei": "160000000000000000", "status": "ACTIVE", "observed_mm_x100": -1}],
+  productsRecorded: [{"id": 1, "name": "Yogyakarta rice", "lat_e4": -78000, "lon_e4": 1103600, "min_days": 7, "max_days": 31, "max_mm_per_day": 6, "premium_bps": 1200, "max_exposure_wei": "6000000000000000000", "exposure_wei": "2000000000000000000", "active": true}, {"id": 2, "name": "Central Lombok maize", "lat_e4": -87000, "lon_e4": 1162700, "min_days": 14, "max_days": 62, "max_mm_per_day": 5, "premium_bps": 1000, "max_exposure_wei": "6000000000000000000", "exposure_wei": "3000000000000000000", "active": true}, {"id": 3, "name": "Kupang (NTT) dryland", "lat_e4": -101800, "lon_e4": 1236100, "min_days": 14, "max_days": 92, "max_mm_per_day": 4, "premium_bps": 800, "max_exposure_wei": "6000000000000000000", "exposure_wei": "2000000000000000000", "active": true}],
   settleTx: {},
   // Separate v2 test instance (clock-offset copy). Fallback values are the
   // results recorded on 2026-11-27; replaced by a live read when the RPC answers.

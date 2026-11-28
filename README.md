@@ -37,11 +37,12 @@ Deployer of every contract below: `0xfD7d408f5Cc0A4d507bDc41c48B4A00A8C9Fc399`.
 
 - **v2 test instance (complete):** `0xAda294e2487529196913Aa725Fb18E1B4A65d0A0`
   (https://explorer-studio.genlayer.com/address/0xAda294e2487529196913Aa725Fb18E1B4A65d0A0). Every step below is finalized.
-- **v2 production contract (deployed, seeding not finished):**
+- **v2 production contract (seeded, live):**
   `0x221e76926c7629709a25a57160dc95fbFbEadE70` (https://explorer-studio.genlayer.com/address/0x221e76926c7629709a25a57160dc95fbFbEadE70), deploy tx
-  `0x2f6a46779ec89dc07e78044bb91e0e6b32f08da5280e26d3a762452ca837a039`, settle delay 2 days. Products, pool capital and
-  policies were not confirmed on this contract when this README was
-  written. See `deployment.json` for what is recorded.
+  `0x2f6a46779ec89dc07e78044bb91e0e6b32f08da5280e26d3a762452ca837a039`, settle delay 2 days. Three approved products
+  (Yogyakarta rice, Central Lombok maize, Kupang (NTT) dryland), 10 GEN pool capital, 3 policies ACTIVE with windows from
+  2026-12-01 (0.70 GEN premiums collected, 7 GEN locked). A one-day policy with a 5,000 mm threshold was rejected on this
+  contract, tx `0xd1078a7ca8abd0632c928eb2803b7e4343cceaa78e19f1835725629b478d3444`. Full record: `deployment.json`.
 - **Previous version (superseded, left untouched):** production
   `0x7865A29Ed8a6aFe923e29e86930f853F983Ea7f2` and its test instance
   `0xf144e2C2ab7537727c3Ea039654E8D070ce2FC71`. The old production contract
