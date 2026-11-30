@@ -176,6 +176,7 @@
   <div class="tiles" id="test-pool" style="margin-bottom:1rem"></div>
   <div class="grid" id="test-policies"></div>
   <p class="fine">Previous version (superseded, left untouched): production contract <span id="prev-links"></span>. The old production contract still holds its pool and three unsettled policies.</p>
+  <p class="fine">Superseded v2 instances: production <span id="superseded-links"></span>; their recorded payouts never left the contract.</p>
 </section>
 
 <section id="try">
@@ -315,6 +316,7 @@ document.getElementById("test-products").innerHTML = T.productsRecorded.map(prod
 document.getElementById("test-policies").innerHTML = T.fallback.map((p) => policyCard(p, NAMES, T.settleTx)).join("");
 document.getElementById("test-link").innerHTML = '<a href="' + EXPLORER + "/address/" + T.contract + '" target="_blank" rel="noopener">' + short(T.contract) + "</a>";
 document.getElementById("prev-links").innerHTML = '<a href="' + EXPLORER + "/address/" + DEPLOYMENT.previous.contract + '" target="_blank" rel="noopener">' + short(DEPLOYMENT.previous.contract) + '</a> and its test instance <a href="' + EXPLORER + "/address/" + DEPLOYMENT.previous.test + '" target="_blank" rel="noopener">' + short(DEPLOYMENT.previous.test) + "</a>";
+document.getElementById("superseded-links").innerHTML = '<a href="' + EXPLORER + "/address/" + DEPLOYMENT.superseded.contract + '" target="_blank" rel="noopener">' + short(DEPLOYMENT.superseded.contract) + '</a> and test <a href="' + EXPLORER + "/address/" + DEPLOYMENT.superseded.test + '" target="_blank" rel="noopener">' + short(DEPLOYMENT.superseded.test) + "</a>";
 document.getElementById("pool").innerHTML = DEPLOYMENT.poolRecorded ? poolCard(DEPLOYMENT.poolRecorded) : EMPTY;
 document.getElementById("test-pool").innerHTML = poolCard(T.poolRecorded);
 
