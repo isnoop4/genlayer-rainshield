@@ -35,19 +35,38 @@ stored on-chain is built deterministically from that number.
 
 Deployer of every contract below: `0xfD7d408f5Cc0A4d507bDc41c48B4A00A8C9Fc399`.
 
-- **v2 test instance (complete):** `0xAda294e2487529196913Aa725Fb18E1B4A65d0A0`
-  (https://explorer-studio.genlayer.com/address/0xAda294e2487529196913Aa725Fb18E1B4A65d0A0). Every step below is finalized.
+- **v2 test instance (complete):** `0x921f6b6A173fE473B9bc1e6cAAB5dfF23B403f0C`
+  (https://explorer-studio.genlayer.com/address/0x921f6b6A173fE473B9bc1e6cAAB5dfF23B403f0C). Every step below is finalized, and both payouts were
+  checked against the farmer's balance.
 - **v2 production contract (seeded, live):**
-  `0x221e76926c7629709a25a57160dc95fbFbEadE70` (https://explorer-studio.genlayer.com/address/0x221e76926c7629709a25a57160dc95fbFbEadE70), deploy tx
-  `0x2f6a46779ec89dc07e78044bb91e0e6b32f08da5280e26d3a762452ca837a039`, settle delay 2 days. Three approved products
-  (Yogyakarta rice, Central Lombok maize, Kupang (NTT) dryland), 10 GEN pool capital, 3 policies ACTIVE with windows from
-  2026-12-01 (0.70 GEN premiums collected, 7 GEN locked). A one-day policy with a 5,000 mm threshold was rejected on this
-  contract, tx `0xd1078a7ca8abd0632c928eb2803b7e4343cceaa78e19f1835725629b478d3444`. Full record: `deployment.json`.
-- **Previous version (superseded, left untouched):** production
+  `0xBAB747630D5745b747A398C4A48d6c73eE71AD0b` (https://explorer-studio.genlayer.com/address/0xBAB747630D5745b747A398C4A48d6c73eE71AD0b), deploy tx
+  `0xeb2930ff83d361d0d9ccd8b662c2c8a4314c123fbdd0464972e1030ac2f487b2`, settle delay 2 days. Three approved products
+  (Yogyakarta rice, Central Lombok maize, Kupang (NTT) dryland), 10 GEN pool capital, 3 policies ACTIVE
+  (0.7 GEN premiums collected, 7 GEN locked):
+  #1 Yogyakarta rice 2026-12-01 to 2026-12-14, under 60 mm, 2 GEN insured;
+  #2 Central Lombok maize 2026-12-01 to 2026-12-14, under 60 mm, 3 GEN insured;
+  #3 Kupang (NTT) dryland 2026-12-01 to 2026-12-31, under 120 mm, 2 GEN insured;
+  a one-day policy with a 5,000 mm threshold was rejected on this
+  contract, tx `0x520f21c439be947291e2446033faa28f696953170de8bb99481ccef866b5a9d1`. Full record: `deployment.json`.
+- **Superseded v2 instances (payouts never arrived):** production
+  `0x221e76926c7629709a25a57160dc95fbFbEadE70` and test instance
+  `0xAda294e2487529196913Aa725Fb18E1B4A65d0A0`. Both paid with
+  `gl.get_contract_at(addr).emit_transfer(...)`, an internal contract-to-contract
+  message that an ordinary account cannot receive. The transactions finalized and
+  the policies were recorded as PAID_OUT, but the GEN stayed in the contract: the
+  old test instance holds 10.76 GEN while its books say 6.76 (two recorded payouts
+  of 2 GEN never left), and the old production contract (10.7 GEN, three ACTIVE
+  policies) could not have paid a claim. They are left untouched; their records
+  are `previous/deployment-v2-unpaid.json` and
+  `previous/testclock-results-v2-unpaid.json`. The contract now pays through an
+  external message (`@gl.evm.contract_interface`) and the tests fail on any
+  internal payout message.
+- **Version 1 (superseded, left untouched):** production
   `0x7865A29Ed8a6aFe923e29e86930f853F983Ea7f2` and its test instance
-  `0xf144e2C2ab7537727c3Ea039654E8D070ce2FC71`. The old production contract
-  still holds its 10 GEN pool and three unsettled policies. Its source,
-  scripts and results are kept in `previous/`.
+  `0xf144e2C2ab7537727c3Ea039654E8D070ce2FC71`, which has the same payout fault
+  (holds 10.4 GEN, books say 8.4: a recorded 2 GEN payout never left). The old
+  production contract still holds its 10 GEN pool and three unsettled policies.
+  Source, scripts and results are kept in `previous/`.
 
 ## Test instance: the three review cases on real rainfall
 
@@ -61,38 +80,54 @@ real Open-Meteo archive data fetched by every validator.
 
 Deployed with settle delay 0 and two products: Kupang (NTT) dryland
 (-10.18, 123.61; 7 to 31 days; at most 3 mm per day; premium 10 %) and Bogor
-(-6.60, 106.80; 7 to 31 days; at most 6 mm per day; premium 12 %).
+(-6.60, 106.80; 7 to 31 days; at most 6 mm per day; premium 12 %). The four
+policies were bought by a throwaway farmer account, `0xd3ddcaEC8e9c05210460E1ea13b3A57d15A0346F`;
+`expire` and `settle` were sent by the owner, so the farmer did not send the
+paying transaction.
 
-| Case | Result on-chain | Independent Open-Meteo read |
-|---|---|---|
-| One-day policy, 5,000 mm threshold (product #1) | Rejected: transaction finalized with a contract error, no policy created | not applicable |
-| Settle policy #4 (Bogor, 2026-11-10 to 2026-11-16) with the contract's date on 2026-11-16, settle delay 0 | Rejected: transaction finalized with a contract error, policy stayed ACTIVE | not applicable |
-| Policy #1 (Kupang, 2026-08-01 to 2026-08-14, under 20 mm), closed with `expire` more than 60 days after its window | PAID_OUT, observed 0.30 mm, 2 GEN paid to the farmer, premium not refunded | 0.3 mm |
-| Policy #2 (Kupang, 2026-10-05 to 2026-10-18, under 30 mm), `settle` | PAID_OUT, observed 14.90 mm, 2 GEN paid | 14.9 mm |
-| Policy #3 (Bogor, 2026-11-01 to 2026-11-14, under 30 mm), `settle` | NO_PAYOUT, observed 47.30 mm | 47.3 mm |
-| Policy #4 (Bogor, 2026-11-10 to 2026-11-16, under 30 mm), `settle` after the window finished | NO_PAYOUT, observed 39.10 mm | 39.1 mm |
+| Case | Result on-chain |
+|---|---|
+| One-day policy, 5,000 mm threshold (product #1) | Rejected: transaction finalized with a contract error, no policy created |
+| Settle policy #4 (Bogor, 2026-11-10 to 2026-11-16) with the contract's date on 2026-11-16, settle delay 0 | Rejected: transaction finalized with a contract error, policy stayed ACTIVE |
+| Policy #1 (Kupang, 2026-08-01 to 2026-08-14, under 20 mm), closed with `expire` more than 60 days after its window | PAID_OUT, observed 0.30 mm, 2 GEN paid to the farmer, premium not refunded |
+| Policy #2 (Kupang, 2026-10-05 to 2026-10-18, under 30 mm), `settle` | PAID_OUT, observed 14.90 mm, 2 GEN paid |
+| Policy #3 (Bogor, 2026-11-01 to 2026-11-14, under 30 mm), `settle` | NO_PAYOUT, observed 47.30 mm |
+| Policy #4 (Bogor, 2026-11-10 to 2026-11-16, under 30 mm), `settle` after the window finished | NO_PAYOUT, observed 39.10 mm |
+
+An independent read of the Open-Meteo archive for the same four windows gave
+0.3, 14.9, 47.3 and 39.1 mm.
+
+A payout is counted only when the GEN arrived. The script reads both balances
+from the chain before and after and stops unless the contract fell by exactly
+the amount and the farmer rose by exactly the amount:
+
+| Payout | Amount | Farmer before → after | Contract before → after |
+|---|---|---|---|
+| expire #1 | 2 GEN | 9.239685 → 11.239685 | 10.76 → 8.76 |
+| settle #2 | 2 GEN | 11.239685 → 13.239685 | 8.76 → 6.76 |
 
 Pool after the run: capital 6.76 GEN, locked 0, premiums collected 0.76 GEN,
-paid out 4 GEN. Full record: `testclock-results.json`.
+paid out 4 GEN; the contract's balance equals the capital. Full record:
+`testclock-results.json`.
 
 | Step | Transaction | Status |
 |---|---|---|
-| deploy TEST INSTANCE (settle delay 0 d, clock offset 150 d) | `0x0ae3286ac7a2c1eeef332c71193b11b47a1a8946b26f4cad0c07086409b7092b` | FINALIZED / FINISHED_WITH_RETURN |
-| add_product #1 Kupang (NTT) dryland (7-31 d, <= 3 mm/day, premium 10 %, cap 10 GEN) | `0x27065da70a52ab0b224a981cc7cfaf56e6a8a3e217b639bfc8cd205c674bca71` | FINALIZED / FINISHED_WITH_RETURN |
-| add_product #2 Bogor (7-31 d, <= 6 mm/day, premium 12 %, cap 10 GEN) | `0x2c25d4088a82701cde95455107a6e7e083aab2d672546e33d7fa260b246a1fc7` | FINALIZED / FINISHED_WITH_RETURN |
-| deposit 10 GEN | `0x95b8950f37abaf1a374e20d4adfc704aa8a3becba01ce1111dd148a552156e1e` | FINALIZED / FINISHED_WITH_RETURN |
-| buy_policy #1 Kupang 2026-08-01..2026-08-14, < 20 mm, 2 GEN (will be past the 60-day grace period) | `0x56131c4287147fb423073950f1e848627a23e48e0585db37db438ef496ce8d6f` | FINALIZED / FINISHED_WITH_RETURN |
-| buy_policy #2 Kupang 2026-10-05..2026-10-18, < 30 mm, 2 GEN | `0x4b110e6431893bddb4d6ac19a2b823d738879685f838b44a4d799130e1d142c5` | FINALIZED / FINISHED_WITH_RETURN |
-| buy_policy #3 Bogor 2026-11-01..2026-11-14, < 30 mm, 2 GEN | `0xae3864874090f6dadc11c63768fa0c9b5a74c7e1a1a7277b0b5625c66089d7ae` | FINALIZED / FINISHED_WITH_RETURN |
-| buy_policy #4 Bogor 2026-11-10..2026-11-16, < 30 mm, 1 GEN | `0x0abd4a134d9ff1f8e35da41863644a035bce183d37b60f7a741c5e80692fd053` | FINALIZED / FINISHED_WITH_RETURN |
-| REJECTED: one-day policy with a 5,000 mm threshold (product #1, 2026-08-01..2026-08-01) | `0x924af1751b07971f3a19d5e5ca50c79bc50dd26e96f112448f2c49ab4aab6030` | FINALIZED / FINISHED_WITH_ERROR |
-| set_clock_offset_days (contract date = 2026-11-16, final covered day of policy #4) | `0x9a72df6fc112174f1f6da46ab977ead3ab802411c8ba902db9f015bae02f383f` | FINALIZED / FINISHED_WITH_RETURN |
-| REJECTED: settle #4 on its final covered day (settle delay 0) | `0x43186bbe9bc0de3aaba656861da3d11c5668aa5375ff601b1818e106500c7720` | FINALIZED / FINISHED_WITH_ERROR |
-| set_clock_offset_days 0 (clock restored to the real date) | `0x112e7e206e8490d290ec971fdc0ad2b8b55924d40d356b4245c146ea2022c3a2` | FINALIZED / FINISHED_WITH_RETURN |
-| expire #1 (more than 60 days after its window; valid data, payable) | `0x1704608b0ae6859d4ce42b172e2db065ffaed358ea55754ac54774c607ac405a` | FINALIZED / FINISHED_WITH_RETURN |
-| settle #2 | `0x77653957bd0eab189da407549dcfba897c2b6a298b022f6bbf0b02c9df482fbc` | FINALIZED / FINISHED_WITH_RETURN |
-| settle #3 | `0x29dcbcd475aded617950447a9783d829ca3f6db6749addbad27f7459c3d25ca4` | FINALIZED / FINISHED_WITH_RETURN |
-| settle #4 (after its window finished) | `0x599f2789a99d69eb11dc52ff9c4d67a7234a7f11177bace4c08f3c95ff6273b9` | FINALIZED / FINISHED_WITH_RETURN |
+| deploy TEST INSTANCE (settle delay 0 d, clock offset 150 d) | `0x495a0f3f960bf895d4457eda80786e811907f6cc73977494f6d855eb99de1cef` | FINALIZED / FINISHED_WITH_RETURN |
+| add_product #1 Kupang (NTT) dryland (7-31 d, <= 3 mm/day, premium 10 %, cap 10 GEN) | `0xe05da92cda9ee67c9b7215679a66bee18864b75d32c484ffd2846859d8132de7` | FINALIZED / FINISHED_WITH_RETURN |
+| add_product #2 Bogor (7-31 d, <= 6 mm/day, premium 12 %, cap 10 GEN) | `0x2e2cea9c45de4fb24f9edea9c5026ff152b3ff04a79cc2008c1fcedd43a17836` | FINALIZED / FINISHED_WITH_RETURN |
+| deposit 10 GEN | `0x2186777168f3d9a4267d6ebf630437a268bf27b817d8fea1414adff618fe2849` | FINALIZED / FINISHED_WITH_RETURN |
+| buy_policy #1 Kupang 2026-08-01..2026-08-14, < 20 mm, 2 GEN (will be past the 60-day grace period) | `0xf3be301031447fcfa009272644621e10c08c7e8dc0a8b4fcd9bc76704b13976e` | FINALIZED / FINISHED_WITH_RETURN |
+| buy_policy #2 Kupang 2026-10-05..2026-10-18, < 30 mm, 2 GEN | `0x1ebf6e0ff152f15f6357d03f80fdb865d21bc2a7774325b9d68ac18ecfe76384` | FINALIZED / FINISHED_WITH_RETURN |
+| buy_policy #3 Bogor 2026-11-01..2026-11-14, < 30 mm, 2 GEN | `0xaa0eb2869873cfb86c6d4d2d9a8501c833599b8ef6823ea93eaf39ce34d35bc0` | FINALIZED / FINISHED_WITH_RETURN |
+| buy_policy #4 Bogor 2026-11-10..2026-11-16, < 30 mm, 1 GEN | `0x28d9aa478195eace558a3f4f0b4f84672cb88e2ba959f693e1bbc53beecbf138` | FINALIZED / FINISHED_WITH_RETURN |
+| REJECTED: one-day policy with a 5,000 mm threshold (product #1, 2026-08-01..2026-08-01) | `0x67a75b5abcb6e8dead86385e7406bbb1f9cb9826a8846cc10956daf51a0321dc` | FINALIZED / FINISHED_WITH_ERROR |
+| set_clock_offset_days (contract date = 2026-11-16, final covered day of policy #4) | `0x2a368dd762102c786a398c54bd2cd925a8012619a0ab869542904b5b86f03b58` | FINALIZED / FINISHED_WITH_RETURN |
+| REJECTED: settle #4 on its final covered day (settle delay 0) | `0xf645e44adeb9fef1ec718729b25f8cab998dfbaca17f71b1e46697550819ba86` | FINALIZED / FINISHED_WITH_ERROR |
+| set_clock_offset_days 0 (clock restored to the real date) | `0xe794b9a1551e320d6411f3462a5315acb24236643f360dc20ef540b3a01f727f` | FINALIZED / FINISHED_WITH_RETURN |
+| expire #1 (more than 60 days after its window; valid data, payable) | `0xf96746475a511f4cbe91af5edd0c21cacb7f0525dd7400911c3f60efba7346fd` | FINALIZED / FINISHED_WITH_RETURN |
+| settle #2 | `0x192293458ad56fb186fd6f1baa60882bb1f36ffdf34b7c8395e2a597ca243c94` | FINALIZED / FINISHED_WITH_RETURN |
+| settle #3 | `0x4e2b2349d34d8905aa083d3fba9d075e60d76816f3cceecff82ed8f5f5363090` | FINALIZED / FINISHED_WITH_RETURN |
+| settle #4 (after its window finished) | `0xf4ca2e483f3170d15af3b682d09cf18200160468f43754a68c3362a39bd5e3b4` | FINALIZED / FINISHED_WITH_RETURN |
 
 ## Why GenLayer
 

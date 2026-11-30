@@ -49,6 +49,19 @@ def _warp(vm, timestamp):
 @pytest.fixture()
 def env():
     vm = VMContext()
+    # Farmers and underwriters are accounts: a payout must be an external
+    # message (EthSend), never an internal one (PostMessage), which an
+    # account cannot receive.
+    vm.external_sends = []
+
+    def _hook(_vm, request):
+        assert "PostMessage" not in request, "an account cannot receive an internal message"
+        if "EthSend" in request:
+            message = request["EthSend"]
+            vm.external_sends.append(int(message["value"]))
+        return None
+
+    vm._gl_call_hook = _hook
     owner, underwriter, farmer, other = create_test_addresses(4)
     return vm, owner, underwriter, farmer, other
 
@@ -183,6 +196,7 @@ def test_settle_drought_pays_farmer(env):
         assert pool["locked_wei"] == 0
         assert pool["capital_wei"] == 10 * ONE_GEN + ONE_GEN // 5 - 2 * ONE_GEN
         assert pool["total_paid_out_wei"] == 2 * ONE_GEN
+        assert vm.external_sends == [2 * ONE_GEN], "the payout left as one external message"
         assert vm.run_validator() is True
         with pytest.raises(Exception):   # cannot settle twice
             contract.settle(1)
@@ -404,6 +418,7 @@ def test_steward_payable_policy_after_grace_period_is_paid_not_refunded(env):
         assert "after the grace period" in policy["note"]
         pool = json.loads(contract.pool_state())
         assert pool["total_paid_out_wei"] == 2 * ONE_GEN
+        assert vm.external_sends == [2 * ONE_GEN], "the payout left as one external message"
         assert pool["capital_wei"] == 10 * ONE_GEN + ONE_GEN // 5 - 2 * ONE_GEN
         assert pool["locked_wei"] == 0
         assert vm.run_validator() is True

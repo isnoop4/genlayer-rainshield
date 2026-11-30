@@ -13,7 +13,7 @@
         0,
         150
       ],
-      "tx": "0x0ae3286ac7a2c1eeef332c71193b11b47a1a8946b26f4cad0c07086409b7092b",
+      "tx": "0x495a0f3f960bf895d4457eda80786e811907f6cc73977494f6d855eb99de1cef",
       "status": "FINALIZED",
       "result": "MAJORITY_AGREE",
       "execution": "FINISHED_WITH_RETURN",
@@ -33,7 +33,8 @@
         "10000000000000000000"
       ],
       "valueWei": "0",
-      "tx": "0x27065da70a52ab0b224a981cc7cfaf56e6a8a3e217b639bfc8cd205c674bca71",
+      "from": "0xfD7d408f5Cc0A4d507bDc41c48B4A00A8C9Fc399",
+      "tx": "0xe05da92cda9ee67c9b7215679a66bee18864b75d32c484ffd2846859d8132de7",
       "status": "FINALIZED",
       "result": "MAJORITY_AGREE",
       "execution": "FINISHED_WITH_RETURN",
@@ -53,7 +54,8 @@
         "10000000000000000000"
       ],
       "valueWei": "0",
-      "tx": "0x2c25d4088a82701cde95455107a6e7e083aab2d672546e33d7fa260b246a1fc7",
+      "from": "0xfD7d408f5Cc0A4d507bDc41c48B4A00A8C9Fc399",
+      "tx": "0x2e2cea9c45de4fb24f9edea9c5026ff152b3ff04a79cc2008c1fcedd43a17836",
       "status": "FINALIZED",
       "result": "MAJORITY_AGREE",
       "execution": "FINISHED_WITH_RETURN",
@@ -64,7 +66,8 @@
       "method": "deposit",
       "args": [],
       "valueWei": "10000000000000000000",
-      "tx": "0x95b8950f37abaf1a374e20d4adfc704aa8a3becba01ce1111dd148a552156e1e",
+      "from": "0xfD7d408f5Cc0A4d507bDc41c48B4A00A8C9Fc399",
+      "tx": "0x2186777168f3d9a4267d6ebf630437a268bf27b817d8fea1414adff618fe2849",
       "status": "FINALIZED",
       "result": "MAJORITY_AGREE",
       "execution": "FINISHED_WITH_RETURN",
@@ -81,7 +84,8 @@
         "2000000000000000000"
       ],
       "valueWei": "200000000000000000",
-      "tx": "0x56131c4287147fb423073950f1e848627a23e48e0585db37db438ef496ce8d6f",
+      "from": "0xd3ddcaEC8e9c05210460E1ea13b3A57d15A0346F",
+      "tx": "0xf3be301031447fcfa009272644621e10c08c7e8dc0a8b4fcd9bc76704b13976e",
       "status": "FINALIZED",
       "result": "MAJORITY_AGREE",
       "execution": "FINISHED_WITH_RETURN",
@@ -98,7 +102,8 @@
         "2000000000000000000"
       ],
       "valueWei": "200000000000000000",
-      "tx": "0x4b110e6431893bddb4d6ac19a2b823d738879685f838b44a4d799130e1d142c5",
+      "from": "0xd3ddcaEC8e9c05210460E1ea13b3A57d15A0346F",
+      "tx": "0x1ebf6e0ff152f15f6357d03f80fdb865d21bc2a7774325b9d68ac18ecfe76384",
       "status": "FINALIZED",
       "result": "MAJORITY_AGREE",
       "execution": "FINISHED_WITH_RETURN",
@@ -115,7 +120,8 @@
         "2000000000000000000"
       ],
       "valueWei": "240000000000000000",
-      "tx": "0xae3864874090f6dadc11c63768fa0c9b5a74c7e1a1a7277b0b5625c66089d7ae",
+      "from": "0xd3ddcaEC8e9c05210460E1ea13b3A57d15A0346F",
+      "tx": "0xaa0eb2869873cfb86c6d4d2d9a8501c833599b8ef6823ea93eaf39ce34d35bc0",
       "status": "FINALIZED",
       "result": "MAJORITY_AGREE",
       "execution": "FINISHED_WITH_RETURN",
@@ -132,7 +138,8 @@
         "1000000000000000000"
       ],
       "valueWei": "120000000000000000",
-      "tx": "0x0abd4a134d9ff1f8e35da41863644a035bce183d37b60f7a741c5e80692fd053",
+      "from": "0xd3ddcaEC8e9c05210460E1ea13b3A57d15A0346F",
+      "tx": "0x28d9aa478195eace558a3f4f0b4f84672cb88e2ba959f693e1bbc53beecbf138",
       "status": "FINALIZED",
       "result": "MAJORITY_AGREE",
       "execution": "FINISHED_WITH_RETURN",
@@ -149,7 +156,8 @@
         "2000000000000000000"
       ],
       "valueWei": "0",
-      "tx": "0x924af1751b07971f3a19d5e5ca50c79bc50dd26e96f112448f2c49ab4aab6030",
+      "from": "0xfD7d408f5Cc0A4d507bDc41c48B4A00A8C9Fc399",
+      "tx": "0x67a75b5abcb6e8dead86385e7406bbb1f9cb9826a8846cc10956daf51a0321dc",
       "status": "FINALIZED",
       "result": "MAJORITY_AGREE",
       "execution": "FINISHED_WITH_ERROR",
@@ -159,10 +167,11 @@
       "label": "set_clock_offset_days (contract date = 2026-11-16, final covered day of policy #4)",
       "method": "set_clock_offset_days",
       "args": [
-        11
+        14
       ],
       "valueWei": "0",
-      "tx": "0x9a72df6fc112174f1f6da46ab977ead3ab802411c8ba902db9f015bae02f383f",
+      "from": "0xfD7d408f5Cc0A4d507bDc41c48B4A00A8C9Fc399",
+      "tx": "0x2a368dd762102c786a398c54bd2cd925a8012619a0ab869542904b5b86f03b58",
       "status": "FINALIZED",
       "result": "MAJORITY_AGREE",
       "execution": "FINISHED_WITH_RETURN",
@@ -175,7 +184,8 @@
         4
       ],
       "valueWei": "0",
-      "tx": "0x43186bbe9bc0de3aaba656861da3d11c5668aa5375ff601b1818e106500c7720",
+      "from": "0xfD7d408f5Cc0A4d507bDc41c48B4A00A8C9Fc399",
+      "tx": "0xf645e44adeb9fef1ec718729b25f8cab998dfbaca17f71b1e46697550819ba86",
       "status": "FINALIZED",
       "result": "MAJORITY_AGREE",
       "execution": "FINISHED_WITH_ERROR",
@@ -188,7 +198,8 @@
         0
       ],
       "valueWei": "0",
-      "tx": "0x112e7e206e8490d290ec971fdc0ad2b8b55924d40d356b4245c146ea2022c3a2",
+      "from": "0xfD7d408f5Cc0A4d507bDc41c48B4A00A8C9Fc399",
+      "tx": "0xe794b9a1551e320d6411f3462a5315acb24236643f360dc20ef540b3a01f727f",
       "status": "FINALIZED",
       "result": "MAJORITY_AGREE",
       "execution": "FINISHED_WITH_RETURN",
@@ -201,11 +212,28 @@
         1
       ],
       "valueWei": "0",
-      "tx": "0x1704608b0ae6859d4ce42b172e2db065ffaed358ea55754ac54774c607ac405a",
+      "from": "0xfD7d408f5Cc0A4d507bDc41c48B4A00A8C9Fc399",
+      "tx": "0xf96746475a511f4cbe91af5edd0c21cacb7f0525dd7400911c3f60efba7346fd",
       "status": "FINALIZED",
       "result": "MAJORITY_AGREE",
       "execution": "FINISHED_WITH_RETURN",
-      "expected": "SUCCESS"
+      "expected": "SUCCESS",
+      "payout": {
+        "payee": "0xd3ddcaEC8e9c05210460E1ea13b3A57d15A0346F",
+        "amount": "2000000000000000000",
+        "payeeIsSender": false,
+        "before": {
+          "payee": "9239685487999995767",
+          "contract": "10760000000000000000"
+        },
+        "after": {
+          "payee": "11239685487999995767",
+          "contract": "8760000000000000000"
+        },
+        "payeeChange": "2000000000000000000",
+        "contractChange": "-2000000000000000000",
+        "arrived": true
+      }
     },
     {
       "label": "settle #2",
@@ -214,11 +242,28 @@
         2
       ],
       "valueWei": "0",
-      "tx": "0x77653957bd0eab189da407549dcfba897c2b6a298b022f6bbf0b02c9df482fbc",
+      "from": "0xfD7d408f5Cc0A4d507bDc41c48B4A00A8C9Fc399",
+      "tx": "0x192293458ad56fb186fd6f1baa60882bb1f36ffdf34b7c8395e2a597ca243c94",
       "status": "FINALIZED",
       "result": "MAJORITY_AGREE",
       "execution": "FINISHED_WITH_RETURN",
-      "expected": "SUCCESS"
+      "expected": "SUCCESS",
+      "payout": {
+        "payee": "0xd3ddcaEC8e9c05210460E1ea13b3A57d15A0346F",
+        "amount": "2000000000000000000",
+        "payeeIsSender": false,
+        "before": {
+          "payee": "11239685487999995767",
+          "contract": "8760000000000000000"
+        },
+        "after": {
+          "payee": "13239685487999995767",
+          "contract": "6760000000000000000"
+        },
+        "payeeChange": "2000000000000000000",
+        "contractChange": "-2000000000000000000",
+        "arrived": true
+      }
     },
     {
       "label": "settle #3",
@@ -227,7 +272,8 @@
         3
       ],
       "valueWei": "0",
-      "tx": "0x29dcbcd475aded617950447a9783d829ca3f6db6749addbad27f7459c3d25ca4",
+      "from": "0xfD7d408f5Cc0A4d507bDc41c48B4A00A8C9Fc399",
+      "tx": "0x4e2b2349d34d8905aa083d3fba9d075e60d76816f3cceecff82ed8f5f5363090",
       "status": "FINALIZED",
       "result": "MAJORITY_AGREE",
       "execution": "FINISHED_WITH_RETURN",
@@ -240,7 +286,8 @@
         4
       ],
       "valueWei": "0",
-      "tx": "0x599f2789a99d69eb11dc52ff9c4d67a7234a7f11177bace4c08f3c95ff6273b9",
+      "from": "0xfD7d408f5Cc0A4d507bDc41c48B4A00A8C9Fc399",
+      "tx": "0xf4ca2e483f3170d15af3b682d09cf18200160468f43754a68c3362a39bd5e3b4",
       "status": "FINALIZED",
       "result": "MAJORITY_AGREE",
       "execution": "FINISHED_WITH_RETURN",
@@ -251,10 +298,11 @@
     "settle_delay_days": 0,
     "clock_offset_days": 150
   },
-  "deployTx": "0x0ae3286ac7a2c1eeef332c71193b11b47a1a8946b26f4cad0c07086409b7092b",
-  "contractAddress": "0xAda294e2487529196913Aa725Fb18E1B4A65d0A0",
-  "explorer": "https://explorer-studio.genlayer.com/address/0xAda294e2487529196913Aa725Fb18E1B4A65d0A0",
-  "finalDayOffset": 11,
+  "deployTx": "0x495a0f3f960bf895d4457eda80786e811907f6cc73977494f6d855eb99de1cef",
+  "contractAddress": "0x921f6b6A173fE473B9bc1e6cAAB5dfF23B403f0C",
+  "explorer": "https://explorer-studio.genlayer.com/address/0x921f6b6A173fE473B9bc1e6cAAB5dfF23B403f0C",
+  "farmer": "0xd3ddcaEC8e9c05210460E1ea13b3A57d15A0346F",
+  "finalDayOffset": 14,
   "clockOffsetDays": 0,
   "pool": {
     "capital_wei": 6760000000000000000,
@@ -301,7 +349,7 @@
       "id": 1,
       "product_id": 1,
       "product_name": "Kupang (NTT) dryland",
-      "farmer": "fd7d408f5cc0a4d507bdc41c48b4a00a8c9fc399",
+      "farmer": "d3ddcaec8e9c05210460e1ea13b3a57d15a0346f",
       "lat_e4": -101800,
       "lon_e4": 1236100,
       "start_date": "2026-08-01",
@@ -319,7 +367,7 @@
       "id": 2,
       "product_id": 1,
       "product_name": "Kupang (NTT) dryland",
-      "farmer": "fd7d408f5cc0a4d507bdc41c48b4a00a8c9fc399",
+      "farmer": "d3ddcaec8e9c05210460e1ea13b3a57d15a0346f",
       "lat_e4": -101800,
       "lon_e4": 1236100,
       "start_date": "2026-10-05",
@@ -337,7 +385,7 @@
       "id": 3,
       "product_id": 2,
       "product_name": "Bogor",
-      "farmer": "fd7d408f5cc0a4d507bdc41c48b4a00a8c9fc399",
+      "farmer": "d3ddcaec8e9c05210460e1ea13b3a57d15a0346f",
       "lat_e4": -66000,
       "lon_e4": 1068000,
       "start_date": "2026-11-01",
@@ -355,7 +403,7 @@
       "id": 4,
       "product_id": 2,
       "product_name": "Bogor",
-      "farmer": "fd7d408f5cc0a4d507bdc41c48b4a00a8c9fc399",
+      "farmer": "d3ddcaec8e9c05210460e1ea13b3a57d15a0346f",
       "lat_e4": -66000,
       "lon_e4": 1068000,
       "start_date": "2026-11-10",

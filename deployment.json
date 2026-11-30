@@ -12,7 +12,7 @@
       "args": [
         2
       ],
-      "tx": "0x2f6a46779ec89dc07e78044bb91e0e6b32f08da5280e26d3a762452ca837a039",
+      "tx": "0xeb2930ff83d361d0d9ccd8b662c2c8a4314c123fbdd0464972e1030ac2f487b2",
       "status": "FINALIZED",
       "result": "MAJORITY_AGREE",
       "execution": "FINISHED_WITH_RETURN",
@@ -32,7 +32,8 @@
         "6000000000000000000"
       ],
       "valueWei": "0",
-      "tx": "0xf076af87e5a2d7795d6d7b823b8d712469da363e474908bb6410b4c208cbd42e",
+      "from": "0xfD7d408f5Cc0A4d507bDc41c48B4A00A8C9Fc399",
+      "tx": "0xeb1b57205c6de40126ff993649748b66379b8325ac6f64484fb5f6c42012fd24",
       "status": "FINALIZED",
       "result": "MAJORITY_AGREE",
       "execution": "FINISHED_WITH_RETURN",
@@ -52,7 +53,8 @@
         "6000000000000000000"
       ],
       "valueWei": "0",
-      "tx": "0xaaf1d696ee58da90a1e72b70fe39a003d1d4be74d01675e1113c676a637cff4d",
+      "from": "0xfD7d408f5Cc0A4d507bDc41c48B4A00A8C9Fc399",
+      "tx": "0x4d883a5fc36f45b770c5ba9f8221942f0315c4c03786e867f69214b609faaad2",
       "status": "FINALIZED",
       "result": "MAJORITY_AGREE",
       "execution": "FINISHED_WITH_RETURN",
@@ -72,7 +74,8 @@
         "6000000000000000000"
       ],
       "valueWei": "0",
-      "tx": "0x4bc786d75cfe65ed429402eb3fa44df195d6a0b0921a12731fb1fce864519548",
+      "from": "0xfD7d408f5Cc0A4d507bDc41c48B4A00A8C9Fc399",
+      "tx": "0xd8e7063ad2b668712f08272fcfb567c51edb99e2be656c1f6f977ba3f636929b",
       "status": "FINALIZED",
       "result": "MAJORITY_AGREE",
       "execution": "FINISHED_WITH_RETURN",
@@ -83,7 +86,8 @@
       "method": "deposit",
       "args": [],
       "valueWei": "10000000000000000000",
-      "tx": "0x23409fd95bd2850b91ee1a17385aba566349806c8ef8cb2be515d75677d5dbbf",
+      "from": "0xfD7d408f5Cc0A4d507bDc41c48B4A00A8C9Fc399",
+      "tx": "0xbd874715309af21685cb717cf6db9e8b27ffbb7aab5d22c54d5a3cc51f803e39",
       "status": "FINALIZED",
       "result": "MAJORITY_AGREE",
       "execution": "FINISHED_WITH_RETURN",
@@ -100,7 +104,8 @@
         "2000000000000000000"
       ],
       "valueWei": "240000000000000000",
-      "tx": "0x2ee4431360462a703e1434990bbef65cf42c3e26590b3fda059f4942f9f7f7b3",
+      "from": "0xfD7d408f5Cc0A4d507bDc41c48B4A00A8C9Fc399",
+      "tx": "0x8fa16bb45f10d76cacf2fddef87562d951c9ce7854171eeaae6af0aff762e85a",
       "status": "FINALIZED",
       "result": "MAJORITY_AGREE",
       "execution": "FINISHED_WITH_RETURN",
@@ -117,7 +122,8 @@
         "3000000000000000000"
       ],
       "valueWei": "300000000000000000",
-      "tx": "0xab3554c4309b908e26881ec8a87394e7a43c61a27ef8f1bd1f6b7dc6f250c238",
+      "from": "0xfD7d408f5Cc0A4d507bDc41c48B4A00A8C9Fc399",
+      "tx": "0xb93eba6c4f9e06977a30bc7f443c0d6657822030e7a3594c7dff6ecd097dee88",
       "status": "FINALIZED",
       "result": "MAJORITY_AGREE",
       "execution": "FINISHED_WITH_RETURN",
@@ -134,7 +140,8 @@
         "2000000000000000000"
       ],
       "valueWei": "160000000000000000",
-      "tx": "0xba1482795260243bae9f8bf136cafe3194743c67527611ae98ff788d80f294f1",
+      "from": "0xfD7d408f5Cc0A4d507bDc41c48B4A00A8C9Fc399",
+      "tx": "0xd2c76f8a7b3f93a434e0d4e091d0f620844a28d4a1dd2a816e3b5f748de6b8a3",
       "status": "FINALIZED",
       "result": "MAJORITY_AGREE",
       "execution": "FINISHED_WITH_RETURN",
@@ -151,7 +158,8 @@
         "2000000000000000000"
       ],
       "valueWei": "0",
-      "tx": "0xd1078a7ca8abd0632c928eb2803b7e4343cceaa78e19f1835725629b478d3444",
+      "from": "0xfD7d408f5Cc0A4d507bDc41c48B4A00A8C9Fc399",
+      "tx": "0x520f21c439be947291e2446033faa28f696953170de8bb99481ccef866b5a9d1",
       "status": "FINALIZED",
       "result": "MAJORITY_AGREE",
       "execution": "FINISHED_WITH_ERROR",
@@ -161,9 +169,9 @@
   "constructorArgs": {
     "settle_delay_days": 2
   },
-  "deployTx": "0x2f6a46779ec89dc07e78044bb91e0e6b32f08da5280e26d3a762452ca837a039",
-  "contractAddress": "0x221e76926c7629709a25a57160dc95fbFbEadE70",
-  "explorer": "https://explorer-studio.genlayer.com/address/0x221e76926c7629709a25a57160dc95fbFbEadE70",
+  "deployTx": "0xeb2930ff83d361d0d9ccd8b662c2c8a4314c123fbdd0464972e1030ac2f487b2",
+  "contractAddress": "0xBAB747630D5745b747A398C4A48d6c73eE71AD0b",
+  "explorer": "https://explorer-studio.genlayer.com/address/0xBAB747630D5745b747A398C4A48d6c73eE71AD0b",
   "pool": {
     "capital_wei": 10700000000000000000,
     "locked_wei": 7000000000000000000,

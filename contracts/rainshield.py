@@ -50,6 +50,20 @@ import json
 from genlayer import *
 
 
+# Farmers and underwriters are ordinary accounts. They live on the chain
+# layer, not in GenVM, so GEN reaches them only as an EXTERNAL message, sent
+# through an EVM interface. gl.get_contract_at(addr).emit_transfer() is an
+# internal (contract to contract) message: an account cannot receive it,
+# the message is skipped and the value stays in this contract.
+@gl.evm.contract_interface
+class _Payee:
+    class View:
+        pass
+
+    class Write:
+        pass
+
+
 ARCHIVE_URL = "https://archive-api.open-meteo.com/v1/archive"
 MIN_WINDOW_DAYS = 7         # no product may sell a window shorter than this
 MAX_WINDOW_DAYS = 92
@@ -249,7 +263,7 @@ class RainShield(gl.Contract):
         return self.pool_capital - self.pool_locked
 
     def _pay(self, addr_key: str, amount: u256) -> None:
-        gl.get_contract_at(Address("0x" + addr_key)).emit_transfer(value=amount)
+        _Payee(Address("0x" + addr_key)).emit_transfer(value=amount)
 
     # ------------------------------------------------------------------
     # Underwriters: fund and leave the pool
